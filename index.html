@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hex Dungeon — Prototype</title>
+
+  <!-- App icon: GiDungeonGate (game-icons.net, CC BY 3.0 — see Credits),
+       recolored to --color-accent, inlined as a data URI so the icon
+       works with no extra request even opened straight from disk
+       (roadmap Fase 1A.4). If the icon ever changes, replace the whole
+       data URI with the new game-icons.net path, recolored the same way. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22%23C68A45%22%20d%3D%22M193.571%2026.027l35.192%2083.99c14.877%207.658%2033.121%206.696%2047.488-1.279l40.283-85.976c-45.582-7.268-84.512-4.945-122.963%203.265zm137.3%207.606l-32.038%2071.38c12.536%2012.349%2037.237%2018.872%2047.033%2015.448l31.172-64.691c-12.422-8.392-27.428-15.886-46.168-22.137zm-154.86-1.97c-21.814%206.55-40.982%2016.35-56.099%2028.591%2014.941%2015.844%2028.861%2034.184%2038.194%2052.832%2024.477%206.133%2035.479-6.849%2047.475-18.55zm-74.245%2034.831c-36.541%2032.91-66.523%2076.42-78.068%20125.215l65.957%203.353c12.006-30.53%2024.552-56.284%2054.231-72.755-9.883-20.24-23.626-39.403-42.12-55.813zm292.503-.29l-31.852%2061.044c32.54%2021.007%2043.572%2041.348%2052.597%2069l72.464-8.43c-9.612-55.894-42.206-107.047-93.209-121.614zm-52.233%20137.2c4.757%2012.937-15.842%2029.7-9.07%2039.428-4.011.85-8.874%201.642-14.385-8.957-1.126%2012.49%202.172%2019.603%2012.168%2029.209-2.682.783-8.045%202.75-12.08.566-1.24%207.386%2010.867%2013.863%2020.725%2014.832l8.392-2.175c-6.09-1.106-7.881-3.315-10.627-6.13%202.97-1.32%2012.554-7.117%202.149-14.751%2012.634-2.752%206.035-14.89%204.14-21.862%207.525%207.798%2015.243%2022.54%2021.862%207.084%204.176%2012.604%206.561%2012.12%2013.614%209.107%201.054%209.196-2.957%2014.791-8.792%2022.518l12.494-4.992c6.018-5.026%2020.16-25.502%206.428-35.5%202.603%2012.443-5.563%2014.388-18.672-10.937-4.377%2030.773-12.236-7.49-28.346-17.44zm-321.668%202.108v66.242l72.842-11.858%201.592-49.873zm143.486.363c3.732%208.72-14.487%2045.226-18.865%2014.453-13.109%2025.325-23.908%2024.26-21.304%2011.817-13.732%209.998-1.347%2033.458%204.671%2038.484l11.229%203.001c-5.835-7.727-11.565-13.614-10.512-22.81%207.053%203.013%2010.492%205.604%2014.668-7%206.618%2015.456%2017.32-4.378%2024.846-12.175-1.554%2011.494-6.282%2022.427%207.303%2025.197-9.13%2010.082%201.899%2019.99-12.694%2022.812l8.393%202.176c9.857-.97%2020.385-10.606%2019.144-17.992-4.035%202.183-7.818%203.376-10.5%202.594%209.996-9.607%2010.662-21.46%209.536-33.95-5.511%2010.6-7.917%2011.738-11.752%2013.698%206.77-9.728-5.927-32.285-14.163-40.305zm327.512%201.172l-77.57%205.687%201.156%2079.192%2075.524%202.842zM98.313%20279.81l-79.955%209.779%201.202%2099.754%2083.54%201.152zm280.659%207.347l-28.332%207.031%2021.455%2068.315%2016.125-5.043zm-246.961%203.348l-9.248%2070.303%2016.125%205.043%2021.455-68.315zM412.269%20310.3v83.58l79.166-8.031%202.289-75.55zm84.605%2091.656l-88.934%209.947-1.16%2080.727%2090.674.586zm-395.822%202.002l-81.848%202.322-4.658%2086.184h90z%22%2F%3E%3C%2Fsvg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cpath%20fill%3D%22%23C68A45%22%20d%3D%22M193.571%2026.027l35.192%2083.99c14.877%207.658%2033.121%206.696%2047.488-1.279l40.283-85.976c-45.582-7.268-84.512-4.945-122.963%203.265zm137.3%207.606l-32.038%2071.38c12.536%2012.349%2037.237%2018.872%2047.033%2015.448l31.172-64.691c-12.422-8.392-27.428-15.886-46.168-22.137zm-154.86-1.97c-21.814%206.55-40.982%2016.35-56.099%2028.591%2014.941%2015.844%2028.861%2034.184%2038.194%2052.832%2024.477%206.133%2035.479-6.849%2047.475-18.55zm-74.245%2034.831c-36.541%2032.91-66.523%2076.42-78.068%20125.215l65.957%203.353c12.006-30.53%2024.552-56.284%2054.231-72.755-9.883-20.24-23.626-39.403-42.12-55.813zm292.503-.29l-31.852%2061.044c32.54%2021.007%2043.572%2041.348%2052.597%2069l72.464-8.43c-9.612-55.894-42.206-107.047-93.209-121.614zm-52.233%20137.2c4.757%2012.937-15.842%2029.7-9.07%2039.428-4.011.85-8.874%201.642-14.385-8.957-1.126%2012.49%202.172%2019.603%2012.168%2029.209-2.682.783-8.045%202.75-12.08.566-1.24%207.386%2010.867%2013.863%2020.725%2014.832l8.392-2.175c-6.09-1.106-7.881-3.315-10.627-6.13%202.97-1.32%2012.554-7.117%202.149-14.751%2012.634-2.752%206.035-14.89%204.14-21.862%207.525%207.798%2015.243%2022.54%2021.862%207.084%204.176%2012.604%206.561%2012.12%2013.614%209.107%201.054%209.196-2.957%2014.791-8.792%2022.518l12.494-4.992c6.018-5.026%2020.16-25.502%206.428-35.5%202.603%2012.443-5.563%2014.388-18.672-10.937-4.377%2030.773-12.236-7.49-28.346-17.44zm-321.668%202.108v66.242l72.842-11.858%201.592-49.873zm143.486.363c3.732%208.72-14.487%2045.226-18.865%2014.453-13.109%2025.325-23.908%2024.26-21.304%2011.817-13.732%209.998-1.347%2033.458%204.671%2038.484l11.229%203.001c-5.835-7.727-11.565-13.614-10.512-22.81%207.053%203.013%2010.492%205.604%2014.668-7%206.618%2015.456%2017.32-4.378%2024.846-12.175-1.554%2011.494-6.282%2022.427%207.303%2025.197-9.13%2010.082%201.899%2019.99-12.694%2022.812l8.393%202.176c9.857-.97%2020.385-10.606%2019.144-17.992-4.035%202.183-7.818%203.376-10.5%202.594%209.996-9.607%2010.662-21.46%209.536-33.95-5.511%2010.6-7.917%2011.738-11.752%2013.698%206.77-9.728-5.927-32.285-14.163-40.305zm327.512%201.172l-77.57%205.687%201.156%2079.192%2075.524%202.842zM98.313%20279.81l-79.955%209.779%201.202%2099.754%2083.54%201.152zm280.659%207.347l-28.332%207.031%2021.455%2068.315%2016.125-5.043zm-246.961%203.348l-9.248%2070.303%2016.125%205.043%2021.455-68.315zM412.269%20310.3v83.58l79.166-8.031%202.289-75.55zm84.605%2091.656l-88.934%209.947-1.16%2080.727%2090.674.586zm-395.822%202.002l-81.848%202.322-4.658%2086.184h90z%22%2F%3E%3C%2Fsvg%3E" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0F0B0A" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Splash (ui/splash.js): first screen, gates #app until a hero is
+       chosen (Continue/New Game). Built entirely in JS; this is just
+       its mount point. -->
+  <div id="splash-root"></div>
+
+  <div id="app">
+    <!-- Layout (mockup v4 / complete): #map-area holds the grid and the
+         only two overlays (header on top, status/End Turn/quick slots at
+         the bottom). #hud and #tab-bar are normal blocks below it and
+         never overlap the grid. See style.css. -->
+    <div id="map-area">
+      <header>
+        <div class="header-top-row">
+          <div class="header-character">
+            <div class="header-character-line">
+              <span id="hud-character-name" class="character-name">Adventurer</span>
+              <span id="hud-character-level" class="character-level">Lv. 1</span>
+            </div>
+            <div class="xp-track"><div id="hud-xp-fill" class="xp-fill"></div></div>
+            <span id="hud-xp-label" class="sr-only">Lv.1 · XP 0/0</span>
+          </div>
+          <!-- "Floor N · name of the theme" (ui/hud.js) -->
+          <span id="dungeon-title" class="dungeon-title"></span>
+        </div>
+        <span id="hud-phase-label" class="sr-only">Your turn</span>
+      </header>
+
+      <div id="viewport">
+        <svg id="game-svg"></svg>
+      </div>
+
+      <div id="toast" role="status"></div>
+
+      <!-- Contextual buttons (design doc §10): Descend (on the stairs, never in combat) and Loot -->
+      <div id="context-buttons">
+        <button id="descend-button" class="context-button"></button>
+        <button id="loot-button" class="context-button">Loot</button>
+      </div>
+
+      <!-- Level-up button (design doc §10): on the left of the Loot row while there are points to spend -->
+      <div id="context-buttons-left">
+        <button id="level-up-button" class="context-button">Level up!</button>
+      </div>
+
+      <!-- Non-blocking notice shown when the character steps on loot it did not pick up by itself (design doc §16) -->
+      <div id="loot-notice" role="status">
+        <span class="loot-notice-text">There is loot here</span>
+        <div class="loot-notice-buttons">
+          <button id="loot-notice-open" class="context-button">Open loot</button>
+          <button id="loot-notice-leave" class="context-button secondary">Leave it</button>
+        </div>
+      </div>
+
+      <div id="map-bottom-overlay">
+        <div id="hand-row">
+          <div id="hand-buttons"></div>
+          <button type="button" id="break-free-button" class="hand-button big" hidden></button>
+        </div>
+        <div id="status-row">
+          <div id="status-strip"></div>
+          <button id="end-turn-button">End Turn</button>
+        </div>
+        <div id="quick-slots"></div>
+      </div>
+    </div>
+
+    <div id="hud">
+      <div class="stats-row">
+        <!-- Static " HP"/" MP" suffix lives here in markup, not in
+             hud.js — the label span keeps getting just the "8/10" value
+             from the engine, unchanged. -->
+        <span class="hud-stat-value"><span id="hud-hp-label">0/0</span> HP</span>
+        <div class="time-segments">
+          <!-- 6 segments = TURN_BUDGET_SECONDS (turn-engine.js). Each
+               fill width is driven proportionally in hud.js, so a
+               partial second (e.g. 2.5s left) shows a half-filled
+               third segment rather than snapping to whole bars. -->
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+          <div class="time-segment"><div class="time-segment-fill"></div></div>
+        </div>
+        <span id="hud-seconds-label">6s</span>
+        <span class="hud-stat-value"><span id="hud-mana-label">0/0</span> MP</span>
+      </div>
+
+      <div id="hud-bottom-row">
+        <div class="hud-side-bar">
+          <div class="hud-vertical-track">
+            <div id="hud-hp-fill" class="hud-vertical-fill"></div>
+          </div>
+        </div>
+
+        <div id="hud-log"></div>
+
+        <div class="hud-side-bar">
+          <div class="hud-vertical-track">
+            <div id="hud-mana-fill" class="hud-vertical-fill"></div>
+            <div id="hud-mana-held" class="hud-mana-held"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav id="tab-bar">
+      <button id="tab-equip" class="tab-button" data-icon="GiBackpack">Equip</button>
+      <button id="tab-ability" class="tab-button" data-icon="GiTargeting">Ability</button>
+      <button id="tab-char" class="tab-button" data-icon="GiSkills">Char</button>
+      <button id="tab-journey" class="tab-button" data-icon="GiScrollUnfurled">Journey</button>
+      <button id="tab-menu" class="tab-button" data-icon="GiCastle">Menu</button>
+    </nav>
+
+    <!-- The banner of the aiming of an ability (ui/aiming.js) -->
+    <div id="aim-banner" class="hidden"></div>
+
+    <!-- The sheet of the navigation bar (ui/sheet.js): rises from just above the tab bar over the dimmed game -->
+    <div id="sheet-root" class="hidden"></div>
+  </div>
+
+  <div id="radial-menu" class="hidden"></div>
+  <div id="modal-root" class="hidden"></div>
+
+  <!-- Data (pure definitions, no logic) -->
+  <script src="src/data/rules-data.js"></script>
+  <script src="src/data/icon-paths-data.js"></script>
+  <script src="src/data/items-data.js"></script>
+  <script src="src/data/item-affixes-data.js"></script>
+  <script src="src/data/enemies-data.js"></script>
+  <script src="src/data/statuses-data.js"></script>
+  <script src="src/data/terrain-data.js"></script>
+  <script src="src/data/objects-data.js"></script>
+  <script src="src/data/themes-data.js"></script>
+  <script src="src/data/regions-data.js"></script>
+  <script src="src/data/loot-table-data.js"></script>
+  <script src="src/data/shops-data.js"></script>
+  <script src="src/data/alchemy-data.js"></script>
+  <script src="src/data/skill-tree-data.js"></script>
+  <script src="src/data/abilities-data.js"></script>
+
+  <!-- Engine (generic systems, know nothing about specific content) -->
+  <script src="src/engine/rng.js"></script>
+  <script src="src/engine/hex-grid.js"></script>
+  <script src="src/level/level-model.js"></script>
+  <script src="src/level/regions.js"></script>
+  <script src="src/engine/turn-engine.js"></script>
+  <script src="src/engine/stats-engine.js"></script>
+  <script src="src/engine/progression.js"></script>
+  <script src="src/engine/requirements.js"></script>
+  <script src="src/engine/skill-tree-engine.js"></script>
+  <script src="src/engine/effects-engine.js"></script>
+  <script src="src/engine/ability-engine.js"></script>
+  <script src="src/engine/ability-text.js"></script>
+  <script src="src/engine/item-abilities.js"></script>
+  <script src="src/engine/special-states.js"></script>
+  <script src="src/engine/concentration-engine.js"></script>
+  <script src="src/engine/cell-effects.js"></script>
+  <script src="src/engine/item-compare.js"></script>
+  <script src="src/engine/loot-engine.js"></script>
+  <script src="src/engine/item-value.js"></script>
+  <script src="src/engine/shop-engine.js"></script>
+  <script src="src/engine/alchemy-engine.js"></script>
+
+  <!-- Entities (shared model + factories, depend on engine + data) -->
+  <script src="src/entities/entity-model.js"></script>
+  <script src="src/engine/combat-engine.js"></script>
+  <script src="src/entities/character.js"></script>
+  <script src="src/entities/enemy.js"></script>
+
+  <!-- Level -->
+  <script src="src/level/encounter-builder.js"></script>
+  <script src="src/level/level-generator.js"></script>
+  <script src="src/level/fog-of-war.js"></script>
+
+  <script src="src/engine/movement-rules.js"></script>
+  <script src="src/engine/path-engine.js"></script>
+  <script src="src/engine/event-log.js"></script>
+  <script src="src/engine/queries.js"></script>
+  <script src="src/engine/ai-engine.js"></script>
+  <script src="src/engine/status-engine.js"></script>
+  <script src="src/engine/load.js"></script>
+  <script src="src/engine/defeat.js"></script>
+  <script src="src/engine/mode-engine.js"></script>
+  <script src="src/engine/turn-flow.js"></script>
+  <script src="src/engine/enemy-turn.js"></script>
+  <script src="src/engine/commands.js"></script>
+  <script src="src/engine/inventory-commands.js"></script>
+  <script src="src/engine/equipment-commands.js"></script>
+  <script src="src/engine/shop-commands.js"></script>
+  <script src="src/engine/stealth.js"></script>
+  <script src="src/engine/map-switch.js"></script>
+  <script src="src/engine/trap-engine.js"></script>
+  <script src="src/engine/object-actions.js"></script>
+  <script src="src/engine/run-engine.js"></script>
+  <script src="src/engine/run-snapshot.js"></script>
+
+  <!-- Persistence -->
+  <script src="src/persistence/save-repository.js"></script>
+
+  <!-- UI -->
+  <script src="src/ui/icons.js"></script>
+  <script src="src/ui/splash.js"></script>
+  <script src="src/ui/svg-util.js"></script>
+  <script src="src/ui/cell-art.js"></script>
+  <script src="src/ui/renderer-camera.js"></script>
+  <script src="src/ui/renderer-terrain.js"></script>
+  <script src="src/ui/renderer-entities.js"></script>
+  <script src="src/ui/renderer.js"></script>
+  <script src="src/ui/particle-system.js"></script>
+  <script src="src/ui/effects.js"></script>
+  <script src="src/ui/hud.js"></script>
+  <script src="src/ui/menus.js"></script>
+  <script src="src/ui/modal.js"></script>
+  <script src="src/ui/sheet.js"></script>
+  <script src="src/ui/sheet-parts.js"></script>
+  <script src="src/ui/quantity-dialog.js"></script>
+  <script src="src/ui/equip-panel.js"></script>
+  <script src="src/ui/shop-panel.js"></script>
+  <script src="src/ui/stash-panel.js"></script>
+  <script src="src/ui/craft-panel.js"></script>
+  <script src="src/ui/char-panel.js"></script>
+  <script src="src/ui/ability-panel.js"></script>
+  <script src="src/ui/aiming.js"></script>
+  <script src="src/ui/enemy-panel.js"></script>
+  <script src="src/ui/input.js"></script>
+
+  <!-- Bootstrap -->
+  <script src="src/ui/app-actions.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

@@ -8,6 +8,9 @@
  * introducing new hardcoded colors elsewhere.
  */
 :root {
+  /* The safe areas of the screen (iPhone opened from the Home screen: the status bar and the notch on top, the home indicator below); 0 elsewhere. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --color-bg: #0F0B0A;              /* flat background, no gradient (visual-proof review) */
   --color-panel: #191411;           /* base for translucent glass panels (HUD, menus) */
   --color-panel-rgb: 25, 20, 17;    /* same color as --color-panel, split out for rgba() use */
@@ -92,7 +95,7 @@ header {
   left: 0;
   right: 0;
   z-index: 5;
-  padding: 2.2% 4.1% 0;
+  padding: calc(2.2% + var(--safe-top)) 4.1% 0;
   pointer-events: none;
 }
 
@@ -319,7 +322,7 @@ header {
 #toast {
   position: absolute;
   left: 50%;
-  top: 16%;
+  top: calc(16% + var(--safe-top));
   transform: translateX(-50%);
   z-index: 6;
   pointer-events: none;
@@ -338,7 +341,7 @@ header {
 /* Contextual buttons, top right under the header (design doc §10) */
 #context-buttons {
   position: absolute;
-  top: 11%;
+  top: calc(11% + var(--safe-top));
   right: 4.1%;
   z-index: 6;
   display: flex;
@@ -364,7 +367,7 @@ header {
 /* Level-up button: same row as Loot, on the left; the look of the points notice of Char and Ability (.char-points) */
 #context-buttons-left {
   position: absolute;
-  top: 11%;
+  top: calc(11% + var(--safe-top));
   left: 4.1%;
   z-index: 6;
   display: flex;
@@ -396,7 +399,7 @@ header {
 #loot-notice {
   position: absolute;
   left: 50%;
-  top: 22%;
+  top: calc(22% + var(--safe-top));
   transform: translateX(-50%);
   z-index: 6;
   display: none;
@@ -680,7 +683,7 @@ header {
   display: flex;
   background: var(--color-floor-fill);
   border-top: 1px solid var(--color-panel-border);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(0px, calc(var(--safe-bottom) - 1.125rem)); /* under the labels only what keeps them off the home indicator (16 on an iPhone 12, not the 34 of its safe area) */
 }
 
 .tab-button {
@@ -1072,7 +1075,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
   background: var(--color-bg);
 }
 #splash-root.hidden { display: none; }
@@ -1441,7 +1444,7 @@ header {
 #sheet-root.hidden { display: none; }
 .sheet-panel {
   max-width: none;
-  max-height: calc(100% - 6.25rem); /* the header of the game stays above it */
+  max-height: calc(100% - 6.25rem - var(--safe-top)); /* the header of the game stays above it */
   border-radius: 0.375rem 0.375rem 0 0;
   border-left: none;
   border-right: none;
@@ -1557,7 +1560,7 @@ header {
 .ability-divider { flex: 0 0 auto; width: 1px; align-self: stretch; margin: 0.25rem 0.125rem; background: var(--color-panel-border); }
 #aim-banner {
   position: absolute;
-  top: 2.5rem;
+  top: calc(2.5rem + var(--safe-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;

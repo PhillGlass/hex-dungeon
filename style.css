@@ -50,13 +50,13 @@ html, body {
 }
 
 #app {
-  /* Pinned to the edges of the screen, not sized with 100vh/100dvh: opened from the iPhone's Home screen under a translucent status bar, iOS
-     takes the status bar out of those units and the game would stop short of the bottom edge. */
+  /* As tall as the screen: opened from the iPhone's Home screen under a translucent status bar, iOS starts the page at the top edge but reports
+     the screen without the status bar, so the bottom of the page (100%, 100dvh, bottom: 0) falls short of the bottom edge by --safe-top. */
   position: fixed;
   top: 0;
-  bottom: 0;
   left: 0;
   right: 0;
+  height: calc(100% + var(--safe-top));
   max-width: 480px;
   margin: 0 auto;
   overflow: hidden;
@@ -826,7 +826,10 @@ header {
 
 #modal-root {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100% + var(--safe-top)); /* the whole screen (see #app) */
   z-index: 20;
 }
 #modal-root.hidden { display: none; }
@@ -1074,7 +1077,10 @@ header {
 
 #splash-root {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(100% + var(--safe-top)); /* the whole screen (see #app) */
   z-index: 40;
   display: flex;
   align-items: center;

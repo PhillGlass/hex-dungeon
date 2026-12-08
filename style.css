@@ -50,11 +50,15 @@ html, body {
 }
 
 #app {
-  height: 100vh;
-  height: 100dvh;
+  /* Pinned to the edges of the screen, not sized with 100vh/100dvh: opened from the iPhone's Home screen under a translucent status bar, iOS
+     takes the status bar out of those units and the game would stop short of the bottom edge. */
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
   max-width: 480px;
   margin: 0 auto;
-  position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;

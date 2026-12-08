@@ -8,9 +8,6 @@
  * introducing new hardcoded colors elsewhere.
  */
 :root {
-  /* The safe areas of the screen (iPhone opened from the Home screen: the status bar and the notch on top, the home indicator below); 0 elsewhere. */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --color-bg: #0F0B0A;              /* flat background, no gradient (visual-proof review) */
   --color-panel: #191411;           /* base for translucent glass panels (HUD, menus) */
   --color-panel-rgb: 25, 20, 17;    /* same color as --color-panel, split out for rgba() use */
@@ -50,15 +47,11 @@ html, body {
 }
 
 #app {
-  /* As tall as the screen: opened from the iPhone's Home screen under a translucent status bar, iOS starts the page at the top edge but reports
-     the screen without the status bar, so the bottom of the page (100%, 100dvh, bottom: 0) falls short of the bottom edge by --safe-top. */
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(100% + var(--safe-top));
+  height: 100vh;
+  height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
+  position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -99,7 +92,7 @@ header {
   left: 0;
   right: 0;
   z-index: 5;
-  padding: calc(2.2% + var(--safe-top)) 4.1% 0;
+  padding: 2.2% 4.1% 0;
   pointer-events: none;
 }
 
@@ -326,7 +319,7 @@ header {
 #toast {
   position: absolute;
   left: 50%;
-  top: calc(16% + var(--safe-top));
+  top: 16%;
   transform: translateX(-50%);
   z-index: 6;
   pointer-events: none;
@@ -345,7 +338,7 @@ header {
 /* Contextual buttons, top right under the header (design doc §10) */
 #context-buttons {
   position: absolute;
-  top: calc(11% + var(--safe-top));
+  top: 11%;
   right: 4.1%;
   z-index: 6;
   display: flex;
@@ -371,7 +364,7 @@ header {
 /* Level-up button: same row as Loot, on the left; the look of the points notice of Char and Ability (.char-points) */
 #context-buttons-left {
   position: absolute;
-  top: calc(11% + var(--safe-top));
+  top: 11%;
   left: 4.1%;
   z-index: 6;
   display: flex;
@@ -403,7 +396,7 @@ header {
 #loot-notice {
   position: absolute;
   left: 50%;
-  top: calc(22% + var(--safe-top));
+  top: 22%;
   transform: translateX(-50%);
   z-index: 6;
   display: none;
@@ -687,7 +680,7 @@ header {
   display: flex;
   background: var(--color-floor-fill);
   border-top: 1px solid var(--color-panel-border);
-  padding-bottom: max(0px, calc(var(--safe-bottom) - 1.125rem)); /* under the labels only what keeps them off the home indicator (16 on an iPhone 12, not the 34 of its safe area) */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .tab-button {
@@ -826,10 +819,7 @@ header {
 
 #modal-root {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(100% + var(--safe-top)); /* the whole screen (see #app) */
+  inset: 0;
   z-index: 20;
 }
 #modal-root.hidden { display: none; }
@@ -1077,15 +1067,12 @@ header {
 
 #splash-root {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(100% + var(--safe-top)); /* the whole screen (see #app) */
+  inset: 0;
   z-index: 40;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  padding: 24px;
   background: var(--color-bg);
 }
 #splash-root.hidden { display: none; }
@@ -1454,7 +1441,7 @@ header {
 #sheet-root.hidden { display: none; }
 .sheet-panel {
   max-width: none;
-  max-height: calc(100% - 6.25rem - var(--safe-top)); /* the header of the game stays above it */
+  max-height: calc(100% - 6.25rem); /* the header of the game stays above it */
   border-radius: 0.375rem 0.375rem 0 0;
   border-left: none;
   border-right: none;
@@ -1570,7 +1557,7 @@ header {
 .ability-divider { flex: 0 0 auto; width: 1px; align-self: stretch; margin: 0.25rem 0.125rem; background: var(--color-panel-border); }
 #aim-banner {
   position: absolute;
-  top: calc(2.5rem + var(--safe-top));
+  top: 2.5rem;
   left: 50%;
   transform: translateX(-50%);
   z-index: 15;

@@ -8,7 +8,8 @@
  *   hero     name, level, XP, deaths, skills, its attributes and points, what the character wears and holds in its quick slots (as references
  *            `{ id, durability?, quantity? }`, re-made from the catalog on load), `floor`, the floor to start again
  *            from if the saved one is lost, `secrets` (per pass through a region: secret door, chest, stocks of the shops) and `stash` (the chest
- *            of the mini towns), `recipes` (what it knows of the alchemy)
+ *            of the mini towns), `recipes` (what it knows of the alchemy), `companion` (`{ typeId, hp }`, if it has one: the floor keeps the
+ *            companion itself, with the other allies; the hero keeps it for a floor that is lost)
  *   dungeon  the rest of the run, as it is: `{ catalogHash, run }`
  * The run is saved almost whole (the UI keeps its own state outside it), so what an engine adds to the run is saved
  * without touching this file. Two things protect a load from a game that is no longer the one that was saved:
@@ -126,6 +127,8 @@ window.Game = window.Game || {};
     if (run.secrets) hero.secrets = run.secrets; // which floor of each group has the secret door, whether its chest was opened, the stocks of its shops
     hero.stash = run.stash || []; // the chest of the mini towns (design-doc §5)
     hero.recipes = run.recipes || []; // the recipes it knows (design-doc §5 «Alchimia»)
+    const companion = G().Companion.toRef(run);
+    if (companion) hero.companion = companion; // who the companion is and its HP: it survives a floor that cannot be restored (engine/companion.js)
     const rest = Object.assign({}, run);
     delete rest.deaths;
     delete rest.secrets;
@@ -178,6 +181,7 @@ window.Game = window.Game || {};
       const cell = level.cells[key];
       if (!isObject(cell) || !g.TerrainData[cell.terrain]) return 'unknown terrain at ' + key;
       if (cell.object !== undefined && (!isObject(cell.object) || !g.ObjectData[cell.object.id])) return 'unknown object at ' + key;
+      if (cell.object && cell.object.id === 'prisoner' && !g.EnemiesData[cell.object.typeId]) return 'unknown prisoner at ' + key;
     }
     if (!isObject(level.entrance) || !cellAt(run, level.entrance.col, level.entrance.row)) return 'no entrance';
     if (!g.MapSwitch.isSideMap(level) && (!isObject(level.exit) || !cellAt(run, level.exit.col, level.exit.row))) return 'no exit'; // a side map has none
@@ -230,6 +234,7 @@ window.Game = window.Game || {};
       if (isObject(hero.secrets)) run.secrets = hero.secrets;
       run.stash = Array.isArray(hero.stash) ? hero.stash : []; // (a save from before the chest has none)
       run.recipes = G().Alchemy.cleanRecipes(hero.recipes); // (a save from before the alchemy: the starting ones)
+      if (Array.isArray(run.allies) && !isObject(hero.companion)) run.allies = run.allies.filter((a) => !isObject(a) || !a.companion); // the hero says whether there is one
       if (!isObject(hero.base) || !isObject(hero.points)) return { run: null, reason: 'the hero has no attributes record' };
       Object.assign(run.character, { name: hero.name, level: hero.level, xp: hero.xp, base: hero.base, points: hero.points, equipment: equipmentFromRefs(hero.equipment) });
       G().SkillTree.restoreSkills(run.character, hero.unlockedSkillIds); // (one taken out of the tree gives its point back)

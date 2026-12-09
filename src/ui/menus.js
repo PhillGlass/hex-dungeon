@@ -102,7 +102,7 @@ window.Game = window.Game || {};
   function cellMenu(run, col, row, cb) {
     const object = window.Game.Level.objectOf(window.Game.Level.getCell(run.level, col, row));
     const items = window.Game.ObjectActions.cellActions(run, col, row).map((a) => ({
-      label: a.label, icon: object ? object.icon : null, seconds: a.seconds, disabled: a.disabled,
+      label: a.label, icon: a.icon || (object ? object.icon : null), seconds: a.seconds, disabled: a.disabled,
       onSelect: () => cb.onInteract(col, row, a.id),
     }));
     return { cell: { col, row }, items };

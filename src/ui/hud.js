@@ -70,7 +70,7 @@ window.Game = window.Game || {};
 
     // Title: "Floor N · name of the region" (design-doc §10); in a secret area "Secret Passage · Floor N"
     const region = window.Game.Regions.regionOf(run.floor);
-    hud.dungeonTitle.textContent = run.mapId === 'secret' ? 'Secret Passage \u00B7 Floor ' + run.floor : run.mapId === 'merchant' ? 'Merchant \u00B7 Floor ' + run.floor
+    hud.dungeonTitle.textContent = run.mapId === 'secret' ? 'Secret Passage \u00B7 Floor ' + run.floor : run.mapId === 'merchant' ? 'Merchant \u00B7 Floor ' + run.floor : run.mapId === 'prison' ? 'Prison \u00B7 Floor ' + run.floor
       : window.Game.Regions.isTown(run.floor) ? region.town : 'Floor ' + run.floor + ' \u00B7 ' + region.name;
 
     // Contextual Descend button: only on the stairs, never in combat (window.Game.RunEngine.descendInfo)

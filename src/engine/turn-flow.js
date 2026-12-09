@@ -32,6 +32,7 @@ window.Game = window.Game || {};
     G().CellEffects.tick(run); // the effects on the cells run out on the character's turns, in combat and out
     G().CellEffects.trigger(run, character);
     run.enemies.slice().forEach((enemy) => { if (enemy.alive) { StatusEngine.endTurn(run, enemy); idleTurn(run, enemy); } }); // the floor lives on too
+    (run.allies || []).slice().forEach((ally) => { if (ally.alive) { StatusEngine.endTurn(run, ally); idleTurn(run, ally); } }); // and the companion
   }
 
   /**

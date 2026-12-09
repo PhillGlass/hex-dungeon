@@ -90,6 +90,8 @@ window.Game = window.Game || {};
       secrets: readSecrets(h.secrets),
       stash: readStacks(h.stash),
       recipes: Array.isArray(h.recipes) ? h.recipes.filter((r) => typeof r === 'string') : null, // (null: a hero from before the alchemy; the game gives the starting ones)
+      companion: h.companion && typeof h.companion === 'object' && typeof h.companion.typeId === 'string' && Number.isFinite(h.companion.hp)
+        ? { typeId: h.companion.typeId, hp: h.companion.hp } : null, // (engine/companion.js; its type is checked on load)
     };
   }
 
@@ -122,6 +124,10 @@ window.Game = window.Game || {};
       out[g] = { floor: v.floor, chestOpened: v.chestOpened === true };
       if (Number.isInteger(v.merchantFloor) && v.merchantFloor >= 1) out[g].merchantFloor = v.merchantFloor; // (none before the merchant: drawn later)
       if (v.shops && typeof v.shops === 'object') out[g].shops = readShops(v.shops);
+      if (Number.isInteger(v.prisonFloor) && v.prisonFloor >= 1) out[g].prisonFloor = v.prisonFloor; // the prison (engine/prison.js; none before it: drawn later)
+      if (v.prisonOpened === true) out[g].prisonOpened = true;
+      if (v.prisonerTaken === true) out[g].prisonerTaken = true;
+      if (typeof v.prisonerTypeId === 'string') out[g].prisonerTypeId = v.prisonerTypeId; // (checked when the prison is made)
     });
     return out;
   }

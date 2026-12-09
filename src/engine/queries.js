@@ -20,14 +20,14 @@ window.Game = window.Game || {};
   /**
    * Keys of the cells occupied by a living entity, excluding `excludeEntity`.
    * Enforces that at most one entity is on a cell (used for the character's
-   * movement and for the enemy AI).
+   * movement and for the enemy AI). `passAllies`: the character's allies left out (its paths go through them: it swaps places).
    */
-  function occupiedCellKeys(run, excludeEntity, ignoreHidden) {
+  function occupiedCellKeys(run, excludeEntity, ignoreHidden, passAllies) {
     const keys = new Set();
     if (run.character.alive && run.character !== excludeEntity) {
       keys.add(G().HexGrid.key(run.character.col, run.character.row));
     }
-    run.enemies.concat(run.allies || []).forEach((e) => {
+    run.enemies.concat(passAllies ? [] : (run.allies || [])).forEach((e) => {
       if (ignoreHidden && G().Stealth.isHidden(e)) return; // (the character's plans: a cell with one lying hidden looks free, or its path would give it away)
       if (e.alive && e !== excludeEntity) keys.add(G().HexGrid.key(e.col, e.row));
     });
@@ -54,7 +54,7 @@ window.Game = window.Game || {};
     if (run.mode === 'combat' && G().Stats.hasFlag(run.character, 'root')) return new Map(); // held in place: it cannot walk until it breaks free
     return G().PathEngine.reachable(run.level, run.character.col, run.character.row, {
       maxCost: run.mode === 'combat' ? run.turnEngine.secondsLeft : Infinity,
-      blockedKeys: occupiedCellKeys(run, run.character, true),
+      blockedKeys: occupiedCellKeys(run, run.character, true, true), // (its allies do not block it: it swaps places with them, Commands.walkStep)
       seenKeys: run.fog.seen,
       preferAvoidKeys: G().Traps.avoidKeys(run, run.character), // the known traps: crossed only if there is no other way
       entity: run.character,

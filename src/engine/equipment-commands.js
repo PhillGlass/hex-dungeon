@@ -124,12 +124,12 @@ window.Game = window.Game || {};
     return true;
   }
 
-  /** DROP from the backpack: one unit of the stack (its instance part goes with it): one unit at a time. Free. */
+  /** DROP from the backpack: one unit of the stack (its instance part goes with it): one unit at a time. Free. Never a quest item. */
   function dropFromInventory(run, itemId, part, quantity) {
     const { EntityModel } = G();
     if (backpackLocked(run)) return { ok: false };
     const stack = EntityModel.findStack(run.character.inventory, itemId, part);
-    if (!stack) return { ok: false };
+    if (!stack || (EntityModel.lookupItem(itemId) || {}).category === 'quest') return { ok: false }; // (a quest item cannot be dropped)
     const own = EntityModel.instancePart(stack);
     const wanted = Math.max(1, Math.min(stack.quantity, quantity === undefined ? 1 : quantity));
     const dropped = EntityModel.removeFromInventory(run.character, itemId, wanted, own);

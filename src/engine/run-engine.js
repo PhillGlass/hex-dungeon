@@ -32,7 +32,8 @@ window.Game = window.Game || {};
 
   /**
    * The record of the visit to a region that floor `depth` belongs to (design-doc §15): which of its floors has the secret door and which the
-   * merchant's door (drawn apart: it may be the same floor), drawn the first time a floor of the visit begins; whether its chest was opened; the
+   * merchant's door and which the prison's (each drawn apart: they may be the same floor), drawn the first time a floor of the visit begins; whether its
+   * chest was opened; whether the prison was opened, its prisoner's creature and whether it was freed (engine/prison.js); the
    * stocks of its shops (ShopEngine). Kept with the hero: dying regenerates a floor, not what it holds. Each pass through a region has its own (a
    * region met again in a later cycle draws a new one). A record saved before the merchant draws its merchant's floor when it is first asked.
    */
@@ -43,6 +44,7 @@ window.Game = window.Game || {};
     run.secrets = run.secrets || {};
     if (!run.secrets[group]) run.secrets[group] = { floor: draw(), chestOpened: false };
     if (run.secrets[group].merchantFloor === undefined) run.secrets[group].merchantFloor = draw();
+    if (run.secrets[group].prisonFloor === undefined) run.secrets[group].prisonFloor = draw(); // the prison (engine/prison.js)
     return run.secrets[group];
   }
 
@@ -99,7 +101,8 @@ window.Game = window.Game || {};
     const visit = secretOf(run, depth);
     const town = G().Regions.isTown(depth); // the mini town of the region (design-doc §2): nobody hostile, no remains, its shops
     run.level = town ? LevelGenerator.generateTown(run.rng, depth)
-      : LevelGenerator.generateFloor(run.rng, depth, null, visit.floor === depth, visit.merchantFloor === depth); // its region (level.region) gives its theme (level.theme)
+      : LevelGenerator.generateFloor(run.rng, depth, null, visit.floor === depth, visit.merchantFloor === depth, visit.prisonFloor === depth); // its region (level.region) gives its theme (level.theme)
+    if (visit.prisonOpened) Object.values(run.level.cells).forEach((c) => { if (c.object && c.object.id === 'prison_door') c.object.used = true; }); // opened in a life before
     run.mapId = 'main'; // the active map (engine/map-switch.js); a side map (secret area, merchant's room), if visited, waits in run.parkedMaps
     run.parkedMaps = {};
 
@@ -108,7 +111,8 @@ window.Game = window.Game || {};
     character.row = run.level.entrance.row;
     character.awareOfIds = {};
 
-    run.enemies = (town ? [] : LevelGenerator.populateFloor(run.level, run.rng, depth, { withoutBoss: run.bossKilled })).map((spawn) => {
+    const spawns = town ? [] : LevelGenerator.populateFloor(run.level, run.rng, depth, { withoutBoss: run.bossKilled });
+    run.enemies = spawns.map((spawn) => {
       const enemy = G().Enemy.createEnemy(spawn.typeId);
       enemy.id = Rng.nextId(run, 'enemy');
       enemy.col = spawn.col;
@@ -120,7 +124,11 @@ window.Game = window.Game || {};
     FogOfWar.updateVisibility(run.fog, character.col, character.row, run.level, Stats.los(character));
     run.loot = {}; // "col,row" -> { gold, items } left behind by defeated enemies, or lying on adventurer remains
     run.cellEffects = {}; // "col,row" -> { effect, turns, faction } laid by abilities (engine/cell-effects.js)
-    run.allies = []; // the character's summons (engine/effects-engine.js 'summon'): they act in the enemies' turn, before them
+    // the character's allies (they act in the enemies' turn, before them): the summons end with the floor, the companion comes along (engine/companion.js)
+    const companion = G().Companion.of(run);
+    run.allies = companion ? [companion] : [];
+    if (companion) G().Companion.placeNear(run, companion, character.col, character.row);
+    if (!town) G().Prison.giveKey(run, spawns); // on the prison's floor, one of its enemies carries the key
     if (!town) {
       LevelGenerator.remainsLoot(run.level, run.rng, depth).forEach((remains) => {
         G().LootEngine.mergeInto(run, HexGrid.key(remains.col, remains.row), { gold: remains.gold, items: remains.items });
@@ -136,7 +144,7 @@ window.Game = window.Game || {};
   /**
    * A new game, or the hero starting a floor again after a saved floor could not be restored. `hero`: the saved hero (name,
    * level, XP, attributes (`base`), points, deaths, and optionally `floor` — the floor to start on, default 1 — and `equipment` — what it wears, as
-   * references, see run-snapshot.js; without it the character has the base loadout). The backpack and the gold start empty.
+   * references, see run-snapshot.js; without it the character has the base loadout) and `companion` (`{ typeId, hp }`, engine/companion.js). The backpack and the gold start empty.
    * `log`: the log of the previous run (the session is continuous).
    */
   function createRun({ seed, hero, log }) {
@@ -162,6 +170,7 @@ window.Game = window.Game || {};
     if (hero.equipment) run.character.equipment = RunSnapshot.equipmentFromRefs(hero.equipment);
     const floor = hero.floor || 1;
     beginFloor(run, floor, false);
+    G().Companion.fromRef(run, hero.companion); // the companion the hero had, next to it
     Events.log(run, floor === 1 ? 'You enter the dungeon. Find the stairs at the top.' : 'You wake at the entrance of ' + placeName(floor) + '.', 'system');
     return run;
   }
@@ -197,6 +206,7 @@ window.Game = window.Game || {};
    */
   function descend(run) {
     if (!descendInfo(run)) return { ok: false };
+    G().Prison.dropKey(run); // the key of this floor's prison is of no use further down
     beginFloor(run, run.floor + 1, false);
     G().Events.log(run, 'You descend to ' + placeName(run.floor) + '.', 'system');
     return { ok: true, floor: run.floor };
@@ -211,6 +221,7 @@ window.Game = window.Game || {};
     run.deaths += 1;
     run.report = makeReport(run);
     G().Events.log(run, 'You die. ' + run.report.cause + '.', 'bad');
+    G().Companion.dismiss(run, 'is gone'); // the companion does not outlive the character (roadmap Fase 12)
     return run.report;
   }
 
@@ -245,7 +256,7 @@ window.Game = window.Game || {};
     if (run.status === 'playing') return { ok: false };
     const { Events, Stats, StatusEngine, Rules, EntityModel } = G();
     const character = run.character;
-    character.inventory = [];
+    character.inventory = character.inventory.filter((s) => (EntityModel.lookupItem(s.itemId) || {}).category === 'quest'); // the quest items stay (the prison's key)
     character.gold = Math.floor((character.gold || 0) * Rules.respawnGoldKept);
     character.alive = true;
     mendForNewLife(character);

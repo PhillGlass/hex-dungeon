@@ -100,7 +100,9 @@ window.Game = window.Game || {};
       seenIds.add(id);
       upsertEntity(renderer, id, {
         center, drawSize, scale: 1,
-        imageId: npcImageChain(data.id, level.theme), shape: 'icon', icon: data.icon, iconColor: data.iconColor, upright: true,
+        // (the prisoner, roadmap Fase 12: its creature's pictures and icon, as that creature is drawn)
+        imageId: data.prisoner ? withStatusPictures([obj.typeId], []) : npcImageChain(data.id, level.theme),
+        shape: data.prisoner ? 'rect' : 'icon', icon: data.prisoner ? (window.Game.EnemiesData[obj.typeId] || {}).icon : data.icon, iconColor: data.iconColor, upright: !data.prisoner,
         markerClass: 'entity-npc', dataAttr: {},
         hp: 1, hpMax: 1, statuses: [],
         facingDeg: angleDegBetween(center, characterCenter),

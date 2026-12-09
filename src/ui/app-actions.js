@@ -133,8 +133,22 @@ window.Game = window.Game || {};
         if (!r || !r.ok || !action || !action.opens) return;
         if (action.opens === 'shop') window.Game.ShopPanel.open(action.shop); // a shop, or the stash: a screen that stays under the panels of the bar (design-doc §5)
         else if (action.opens === 'stash') window.Game.StashPanel.open();
+        else if (action.opens === 'creature-info') window.Game.EnemyPanel.openType(action.typeId); // the prisoner's creature (engine/prison.js)
+        else if (action.opens === 'free') confirmFree(col, row, action.typeId);
       },
     };
+
+    /** Free (roadmap Fase 12): a confirmation, which says so when the companion there is would leave; then FREE_PRISONER. */
+    function confirmFree(col, row, typeId) {
+      const M = window.Game.Modal;
+      const name = window.Game.EnemiesData[typeId].name;
+      const current = window.Game.Companion.of(S().run);
+      const text = `The ${name} will join you.` + (current ? ` Your ${current.name} will leave you.` : '');
+      M.open(`Free the ${name}?`, M.el('div', {}, [M.el('p', { text })]), [
+        { label: 'Cancel', onClick: () => M.closeAll() },
+        { label: 'Free', primary: true, onClick: () => { M.closeAll(); app.dispatch(Commands.freePrisoner, col, row); } },
+      ]);
+    }
 
     // --- Loot (design doc §16) ---------------------------------------------
 
@@ -198,6 +212,7 @@ window.Game = window.Game || {};
       onUnequip: (slotKey, quantity) => app.dispatch(Commands.unequip, slotKey, quantity),
       onAddToQuickSlot: (itemId, slotKey, part, quantity) => app.dispatch(Commands.addToQuickSlot, itemId, slotKey, part, quantity),
       onStowInQuickSlot: (slotKey) => app.dispatch(Commands.stowInQuickSlot, slotKey),
+      onDismissCompanion: () => app.dispatch(Commands.dismissCompanion),
       onDropEquipped: (slotKey, quantity) => app.dispatch(Commands.dropEquipped, slotKey, quantity),
       onUseQuickSlot: (slotKey) => onUseQuickSlot(slotKey),
       onLearnSkill: (abilityId) => app.dispatch(Commands.learnSkill, abilityId),

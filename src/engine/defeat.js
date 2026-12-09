@@ -31,7 +31,7 @@ window.Game = window.Game || {};
     }
 
     if (entity.ally) { // a summon of the character: no loot, no experience; the concentration that kept it ends
-      Events.log(run, `${entity.name} is destroyed.`, 'bad');
+      Events.log(run, entity.companion ? `${entity.name} dies.` : `${entity.name} is destroyed.`, 'bad');
       run.allies = (run.allies || []).filter((a) => a !== entity);
       if (entity.keptBy) G().Concentration.breakConcentration(run, run.character, entity.keptBy, 'its summon is gone');
       return;
@@ -41,6 +41,7 @@ window.Game = window.Game || {};
     run.stats.kills += 1;
     if ((G().EnemiesData[entity.typeId] || {}).boss) run.bossKilled = true; // it will not come back if the character dies on this floor (design-doc §11)
     const dropped = LootEngine.generateLoot(entity.typeId, run.rng, (id) => G().EntityModel.owns(run.character, id));
+    if (entity.carries) dropped.items.push(G().EntityModel.newStack(entity.carries, 1, {})); // what it carried (the prison's key, engine/prison.js)
     if (!LootEngine.isEmpty(dropped)) {
       LootEngine.mergeInto(run, HexGrid.key(entity.col, entity.row), dropped); // keeps any loot already on the cell
       Events.log(run, `${entity.name} is defeated and leaves its loot behind.`, 'good');

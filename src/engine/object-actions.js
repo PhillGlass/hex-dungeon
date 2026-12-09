@@ -22,7 +22,7 @@ window.Game = window.Game || {};
   const G = () => window.Game;
 
   const HANDLERS = {
-    // Fountain of Life (design-doc §8): the negative statuses are cured, HP and Mana are back to full and the cooldowns are reset. Costs 2 s, works once.
+    // Fountain of Life (design-doc §8): the negative statuses are cured, HP and Mana are back to full and the cooldowns are reset (the companion's HP and Mana too). Costs 2 s, works once.
     drink: {
       seconds: () => G().Rules.fountainSeconds,
       unavailable: (run, cell) => (cell.object.used ? 'Dried up' : null),
@@ -36,6 +36,7 @@ window.Game = window.Game || {};
         cell.object.used = true;
         G().Events.log(run, 'You drink from the Fountain of Life: your HP and Mana are fully restored and your abilities are ready. The fountain runs dry.', 'good');
         G().Events.say(run, character, 'restored');
+        if (G().Companion.restore(run)) G().Events.say(run, G().Companion.of(run), 'restored'); // the companion too (roadmap Fase 12)
       },
     },
     // The chest (design-doc §16): Open, 2 s, also in a fight: its gold goes to the character at once, the rest waits in the loot sheet.
@@ -63,6 +64,28 @@ window.Game = window.Game || {};
       seconds: () => G().Rules.passageSeconds,
       unavailable: (run) => (run.mode === 'combat' ? 'In combat' : null),
       apply(run, cell) { G().MapSwitch.enter(run, cell); },
+    },
+    // The prison's door (roadmap Fase 12, engine/prison.js): one action. Locked, Unlock (the key's icon; off without the key: «Locked»), which spends
+    // the key; open, Enter (the door's icon), as the merchant's door. 2 s, never during a fight.
+    unlock: {
+      seconds: () => G().Rules.passageSeconds,
+      label: (run, cell) => (cell.object.used ? 'Enter' : 'Unlock'),
+      icon: (run, cell) => (cell.object.used ? G().ObjectData.prison_door.icon : G().ItemsData.questItems.prison_key.icon),
+      unavailable: (run, cell) => (run.mode === 'combat' ? 'In combat' : !cell.object.used && !G().Prison.hasKey(run) ? 'Locked' : null),
+      apply(run, cell) { if (cell.object.used) G().MapSwitch.enter(run, cell); else G().Prison.unlock(run, cell); },
+    },
+    // The prisoner: Free opens a confirmation (the interface), then FREE_PRISONER (engine/prison.js); Info opens the sheet of its creature. No time.
+    free: {
+      seconds: () => 0, opens: 'free',
+      icon: () => G().ObjectData.prisoner.icon,
+      unavailable: (run) => (run.mode === 'combat' ? 'In combat' : null),
+      apply() {},
+    },
+    prisoner_info: {
+      seconds: () => 0, opens: 'creature-info',
+      icon: () => 'GiInfo',
+      unavailable: () => null,
+      apply() {},
     },
     go_back: {
       seconds: () => G().Rules.passageSeconds,
@@ -104,6 +127,8 @@ window.Game = window.Game || {};
       if (!reason && run.turnEngine.phase !== 'character') reason = 'Not your turn';
       if (!reason && !Queries.canAfford(run, seconds)) reason = 'Not enough seconds';
       const out = { id: action.id, label: handler.label ? handler.label(run, cell) : action.label, subLabel: reason || `${seconds} s`, disabled: !!reason, reason, seconds };
+      if (handler.icon) out.icon = handler.icon(run, cell); // (its own icon in the radial menu; otherwise the object's)
+      if (cell.object.typeId) out.typeId = cell.object.typeId; // (the prisoner's creature)
       if (handler.opens) Object.assign(out, { opens: handler.opens, shop: data.shop ? { visit: G().Regions.visitOf(run.floor), shopId: data.shop } : null }); // (the screen to open, and for which shop)
       return out;
     });

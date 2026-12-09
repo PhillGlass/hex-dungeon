@@ -138,6 +138,15 @@ window.Game = window.Game || {};
           enemy.searchGoal = null; // a search, if any, starts over from the new place
           enemy.searched = false;
         }
+      } else if (!EntityModel.isAwareOf(enemy, character.id)) {
+        // the companion in view gives the character away: the enemy enters the fight, believing the character is there; a hidden character stays
+        // hidden (roadmap Fase 12). A summon does not: it never wakes up the enemies outside the fight.
+        const ally = (run.allies || []).find((a) => a.companion && a.alive && enemySees(run, enemy, a));
+        if (ally) {
+          setAware(run, enemy, ally);
+          alarm(run, enemy);
+          newAwareness = true;
+        }
       }
       // an enemy that is not after the character is known to it only while in view: seeing it again is a new sighting
       if (!seen && !EntityModel.isAwareOf(enemy, character.id)) delete character.awareOfIds[enemy.id];

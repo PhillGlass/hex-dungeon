@@ -67,6 +67,26 @@ window.Game.ObjectData = {
     actions: [{ id: 'enter', label: 'Enter' }],
     icon: 'GiWoodenDoor', iconColor: '#e0b44c', onWall: true,
   },
+  // The PRISON (roadmap Fase 12): its door, always seen, locked until the prison's key opens it (one action, Unlock then Enter: engine/object-actions.js),
+  // the way out from inside, and the prisoner (`typeId`: its creature, drawn with that creature's pictures; Free makes it the companion).
+  prison_door: {
+    id: 'prison_door', name: 'Prison Door', description: 'An iron door. Someone is held behind it.',
+    blocksMovement: true, blocksLoS: true,
+    actions: [{ id: 'unlock', label: 'Unlock' }],
+    icon: 'GiSteelDoor', iconColor: '#a8a29e', onWall: true,
+  },
+  prison_passage: {
+    id: 'prison_passage', name: 'Way Out', description: 'Leads back to the floor.',
+    blocksMovement: true, blocksLoS: true,
+    actions: [{ id: 'go_back', label: 'Go back' }],
+    icon: 'GiSteelDoor', iconColor: '#a8a29e', onWall: true,
+  },
+  prisoner: {
+    id: 'prisoner', name: 'Prisoner', description: 'Chained to the wall.',
+    blocksMovement: true, blocksLoS: false,
+    actions: [{ id: 'free', label: 'Free' }, { id: 'prisoner_info', label: 'Info' }], npc: true, prisoner: true,
+    icon: 'GiManacles', iconColor: '#a8a29e',
+  },
   shop_passage: {
     id: 'shop_passage', name: 'Way Out', description: 'Leads back to the floor.',
     blocksMovement: true, blocksLoS: true,

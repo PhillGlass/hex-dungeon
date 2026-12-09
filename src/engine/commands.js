@@ -30,7 +30,8 @@ window.Game = window.Game || {};
    * where `interrupted` means the walk must stop right here: the character saw a new enemy (design-doc §4) or died on the way (poison
    * ticks as the clock runs); `exitReached` that the character is now on the exit. Gold and ingredients on the cell are picked up on
    * the way; if other loot is left there `lootKey` is that cell's key (a walk goes on: loot never interrupts it, design-doc §4 and §16).
-   * A rooted character cannot walk in combat; outside it, walking frees it first, for 3 s (design-doc §4).
+   * A rooted character cannot walk in combat; outside it, walking frees it first, for 3 s (design-doc §4). Onto one of its allies it swaps
+   * places with it; outside a fight its companion then follows (engine/companion.js).
    */
   function walkStep(run, col, row) {
     const { HexGrid, Level, FogOfWar, Stats, Queries, Movement, Mode, TurnFlow, StatusEngine, Rules } = G();
@@ -48,7 +49,11 @@ window.Game = window.Game || {};
       G().TurnFlow.endTurnIfSpent(run);
       return { ok: false, ambushed: true };
     }
-    if (Queries.occupiedCellKeys(run, character).has(HexGrid.key(col, row))) return { ok: false };
+    // one of its allies there (the companion): they swap places, for the price of the step (roadmap Fase 12) — unless it cannot move there
+    const friend = (run.allies || []).find((a) => a.alive && a.col === col && a.row === row) || null;
+    if (friend) {
+      if (G().SpecialStates.cannotMove(run, friend) || !Movement.canEnter(friend, Level.getCell(run.level, character.col, character.row))) return { ok: false };
+    } else if (Queries.occupiedCellKeys(run, character).has(HexGrid.key(col, row))) return { ok: false };
 
     if (Stats.hasFlag(character, 'root')) {
       if (run.mode === 'combat') return { ok: false, rooted: true };
@@ -60,9 +65,12 @@ window.Game = window.Game || {};
     const cost = Movement.enterCost(character, cell);
     if (!Queries.canAfford(run, cost)) return { ok: false };
 
+    const from = { col: character.col, row: character.row };
     TurnFlow.spendSeconds(run, cost);
     if (!character.alive) return { ok: true, interrupted: true, exitReached: false, lootKey: null }; // died of poison while walking
+    if (friend && friend.alive) G().EnemyTurn.arrive(run, friend, from.col, from.row);
     const arrived = enterCell(run, col, row);
+    if (character.alive) G().Companion.follow(run, 2); // outside a fight the companion keeps up
     TurnFlow.endTurnIfSpent(run);
     return Object.assign({ ok: true }, arrived);
   }

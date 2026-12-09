@@ -37,7 +37,8 @@ window.Game = window.Game || {};
   }
 
   /**
-   * Who `actor` goes for: an ally, the nearest living enemy that is in the fight (it never goes and wakes up the others); an enemy, the
+   * Who `actor` goes for: an ally, the nearest living enemy that is in the fight (it never goes and wakes up the others), but one that fights in melee
+   * first the nearest of those next to the character; an enemy, the
    * nearest of the character and its allies (the character on a tie) — but a DEFENSIVE enemy that does not see the character does not
    * know where it is: it goes for the character's allies only, and with none it searches (null: see `Ai.searchStep`). An aggressive one
    * always knows where the character is.
@@ -45,7 +46,14 @@ window.Game = window.Game || {};
   function targetFor(run, actor) {
     const { HexGrid, Mode } = G();
     const d = (x) => HexGrid.distance(actor.col, actor.row, x.col, x.row);
-    if (actor.ally) return run.enemies.filter((e) => e.alive && Mode.isEngaged(run, e)).sort((a, b) => d(a) - d(b))[0] || null;
+    if (actor.ally) {
+      const inFight = run.enemies.filter((e) => e.alive && Mode.isEngaged(run, e)).sort((a, b) => d(a) - d(b));
+      // one that fights in melee guards the character: first the enemies next to it (roadmap Fase 12)
+      const c = run.character;
+      const melee = (G().EnemiesData[actor.typeId] || {}).aiBehavior === 'melee';
+      const onHero = melee && c.alive ? inFight.filter((e) => HexGrid.distance(e.col, e.row, c.col, c.row) <= 1) : [];
+      return onHero[0] || inFight[0] || null;
+    }
     const down = G().Stats.hasFlag(run.character, 'down'); // left for dead (Second Chance): taken for dead, nobody goes for it
     const tracks = !down && (actor.temperament !== 'defensive' || Mode.enemySees(run, actor, run.character));
     const foes = (tracks ? [run.character] : []).concat((run.allies || []).filter((a) => a.alive));

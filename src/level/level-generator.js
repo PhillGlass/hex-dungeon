@@ -96,7 +96,7 @@ window.Game = window.Game || {};
    * `height` counts every row including the closing wall row; the playable rows are `40 + random(0..10)`, the same on every floor
    * (design-doc §2). `bands` are the rows of the wall bands that divide the floor into rooms.
    */
-  function generateFloor(rng, depth, themeId, withSecretDoor, withMerchantDoor) {
+  function generateFloor(rng, depth, themeId, withSecretDoor, withMerchantDoor, withPrisonDoor) {
     const hex = window.Game.HexGrid;
     const Rng = window.Game.Rng;
     const g = window.Game.Rules.generation;
@@ -164,6 +164,7 @@ window.Game = window.Game || {};
     // never hidden, on the floor that has it (it may be the same one: another wall).
     if (withSecretDoor) placeDoor(level, rng, bands, 'secret_door', true);
     if (withMerchantDoor) placeDoor(level, rng, bands, 'merchant_door', false);
+    if (withPrisonDoor) placeDoor(level, rng, bands, 'prison_door', false); // the prison (roadmap Fase 12), on the floor of the group that has it
     return level;
   }
 
@@ -264,9 +265,27 @@ window.Game = window.Game || {};
    * a walkable cell. Every walkable cell stays reachable. Returns `{ level, merchant }` (its cell).
    */
   function generateMerchantRoom(rng, themeId) {
+    const g = window.Game.Rules.generation.merchantRoom;
+    const r = smallRoom(rng, themeId, { kind: 'merchant', passage: 'shop_passage', person: 'merchant', lastRows: g.merchantLastRows, height: g.height, sideWallChance: g.sideWallChance, fountainChance: g.fountainChance });
+    return { level: r.level, merchant: r.person };
+  }
+
+  /**
+   * The PRISON (roadmap Fase 12): a room made as the merchant's, its way out the prison's, no fountain; the PRISONER (an object `prisoner` with the
+   * `typeId` of its creature) in its last rows, unless `typeId` is null (it was freed). Returns `{ level, prisoner }` (its cell, or null).
+   */
+  function generatePrisonRoom(rng, themeId, typeId) {
+    const g = window.Game.Rules.generation.prisonRoom;
+    const r = smallRoom(rng, themeId, { kind: 'prison', passage: 'prison_passage', person: typeId ? 'prisoner' : null, lastRows: g.prisonerLastRows, height: g.height, sideWallChance: g.sideWallChance, fountainChance: 0 });
+    if (r.person) r.level.cells[window.Game.HexGrid.key(r.person.col, r.person.row)].object.typeId = typeId;
+    return { level: r.level, prisoner: r.person };
+  }
+
+  /** A small room of its own behind a door (the merchant's, the prison): see generateMerchantRoom. `o`: kind, passage, person (an object id, or null), lastRows, height, sideWallChance, fountainChance. */
+  function smallRoom(rng, themeId, o) {
     const { HexGrid: hex, Rng, Level } = window.Game;
     const g = window.Game.Rules.generation;
-    const m = g.merchantRoom;
+    const m = { height: o.height, sideWallChance: o.sideWallChance, fountainChance: o.fountainChance, merchantLastRows: o.lastRows };
     const width = g.levelWidth;
     const passageRow = ENTRY_BUFFER_ROWS;
     const height = passageRow + 1 + Rng.randInt(rng, m.height.min, m.height.max) + 1; // (the closing wall row last)
@@ -275,8 +294,8 @@ window.Game = window.Game || {};
     for (let row = 0; row < height; row++) {
       for (let col = 0; col < width; col++) cells[hex.key(col, row)] = Level.makeCell(row <= passageRow || row === height - 1 ? 'wall' : 'floor');
     }
-    const level = { kind: 'merchant', width, height, cells, theme: themeId, entrance: { col: mid, row: passageRow + 1 }, exit: null };
-    Level.setObject(cells[hex.key(mid, passageRow)], 'shop_passage');
+    const level = { kind: o.kind, width, height, cells, theme: themeId, entrance: { col: mid, row: passageRow + 1 }, exit: null };
+    Level.setObject(cells[hex.key(mid, passageRow)], o.passage);
     const allReachable = () => {
       const reach = reachableFromEntrance(level);
       return Object.keys(cells).every((k) => !cells[k].walkable || reach[k]);
@@ -298,13 +317,13 @@ window.Game = window.Game || {};
     Rng.shuffle(rng, spots);
     spots.sort((a, b) => Math.abs(Number(a.split(',')[0]) - mid) - Math.abs(Number(b.split(',')[0]) - mid));
     let merchant = null;
-    for (let i = 0; i < spots.length && !merchant; i++) {
-      Level.setObject(cells[spots[i]], 'merchant');
+    for (let i = 0; i < spots.length && !merchant && o.person; i++) {
+      Level.setObject(cells[spots[i]], o.person);
       const [col, row] = spots[i].split(',').map(Number);
       if (allReachable() && hex.neighbors(col, row).some((n) => { const c = cells[hex.key(n.col, n.row)]; return c && c.walkable; })) merchant = { col, row };
       else cells[spots[i]] = Level.makeCell('floor');
     }
-    if (Rng.chance(rng, m.fountainChance)) {
+    if (m.fountainChance > 0 && Rng.chance(rng, m.fountainChance)) {
       const places = freeFloor(level.entrance.row + 1);
       Rng.shuffle(rng, places);
       for (let i = 0; i < places.length; i++) {
@@ -313,7 +332,7 @@ window.Game = window.Game || {};
         cells[places[i]] = Level.makeCell('floor');
       }
     }
-    return { level, merchant };
+    return { level, person: merchant };
   }
 
   /** The creatures of the region of floor `depth` (design-doc §9: the region decides them), each with its weight: [{ id, weight }]. */
@@ -615,7 +634,7 @@ window.Game = window.Game || {};
       const dist = (c) => hex.distance(c.col, c.row, at.col, at.row);
       const near = left.filter((c) => dist(c) <= g.groupRadius);
       const closest = Math.min(...left.map(dist));
-      put(id, Rng.pick(rng, near.length > 0 ? near : left.filter((c) => dist(c) === closest)));
+      put(id, Rng.pick(rng, near.length > 0 ? near : left.filter((c) => dist(c) === closest)), true); // (an escort: never the prison's key, engine/prison.js)
     });
   }
 
@@ -631,7 +650,7 @@ window.Game = window.Game || {};
    *              character died on this floor: design-doc §11).
    * A group goes to a room among those with the fewest encounters so far, its creatures around a random cell of it (within `groupRadius`,
    * or as close as the room allows); a solitary anywhere, also near a group. Only cells reachable from the entrance, never the exit, never
-   * in the first `enemyMinRowsFromEntrance` rows from the entrance. Returns [{ typeId, col, row }] (the boss first, when there is one).
+   * in the first `enemyMinRowsFromEntrance` rows from the entrance. Returns [{ typeId, col, row, escort? }] (the boss first, when there is one; `escort`: one of its escort).
    */
   function populateFloor(level, rng, depth, opts) {
     const { HexGrid: hex, Rng, EncounterBuilder, Regions } = window.Game;
@@ -658,7 +677,7 @@ window.Game = window.Game || {};
       return out;
     };
     const spawns = [];
-    const put = (typeId, cell) => { taken[hex.key(cell.col, cell.row)] = true; spawns.push({ typeId, col: cell.col, row: cell.row }); };
+    const put = (typeId, cell, escort) => { taken[hex.key(cell.col, cell.row)] = true; spawns.push(Object.assign({ typeId, col: cell.col, row: cell.row }, escort ? { escort: true } : {})); };
 
     // an encounter in `room`: the leader on a random free cell, each other creature around it (within groupRadius, or as close as the room allows)
     const encountersIn = rooms.map(() => 0);
@@ -714,5 +733,5 @@ window.Game = window.Game || {};
     return spawns;
   }
 
-  window.Game.LevelGenerator = { generateFloor, generateSecretArea, generateMerchantRoom, generateTown, remainsLoot, populateFloor, roomsOf, reachableFromEntrance };
+  window.Game.LevelGenerator = { generateFloor, generateSecretArea, generateMerchantRoom, generatePrisonRoom, generateTown, remainsLoot, populateFloor, roomsOf, reachableFromEntrance };
 })();

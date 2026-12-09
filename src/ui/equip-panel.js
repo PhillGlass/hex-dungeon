@@ -264,7 +264,7 @@ window.Game = window.Game || {};
       else if (data.coating) actions.push({ label: 'Apply', onClick: () => openUnguent({ itemId: stack.itemId, part: partOf(stack) }) }); // an unguent: on a weapon in hand
       else if (data.category === 'consumable') actions.push({ label: 'Consume', onClick: () => { controller.onConsumeFromInventory(stack.itemId); afterChange(); } });
       if (repairEntry('backpack', stack)) actions.push({ label: 'Repair', onClick: () => { controller.onRepair('backpack', stack.itemId, partOf(stack)); afterChange(); } });
-      actions.push({ label: 'Drop', onClick: () => ask('Drop', Object.assign({ name: EM().itemName(data, stack) }, stack), (q) => { controller.onDropFromInventory(stack.itemId, partOf(stack), q); afterChange(); }) });
+      if (data.category !== 'quest') actions.push({ label: 'Drop', onClick: () => ask('Drop', Object.assign({ name: EM().itemName(data, stack) }, stack), (q) => { controller.onDropFromInventory(stack.itemId, partOf(stack), q); afterChange(); }) });
     }
     actions.push({ label: 'Info', onClick: () => showView(M().itemInfoView(data, stack)) });
     return actions;

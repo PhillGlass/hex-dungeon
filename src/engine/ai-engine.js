@@ -159,6 +159,8 @@ window.Game = window.Game || {};
    * its abilities, in the order of its data, that has a fitting target: a summon if it has fewer than 2 of its own; a status or damage on its target (a
    * status it already has, or a grab on one already held, is skipped; break_concentration only on one who concentrates); an area around itself with the
    * target in it; a boost on itself if not already on. Only what it can pay (Mana, cooldown, the seconds left). Returns `{ abilityId, target, seconds }`.
+   * An ally of the character (the companion) chooses the same way, for its side (its heals go on the character and on itself), but never summons and spends
+   * an area (around itself or on a cell) only when it takes in 2 foes or more (roadmap Fase 12); there is no friendly fire (the areas take the other side only).
    */
   function chooseAbility(run, enemy, budget, target) {
     const { AbilityEngine: A, HexGrid, Stats } = G();
@@ -177,6 +179,7 @@ window.Game = window.Game || {};
     // 3. the others, in the order of the data
     for (const a of usable.filter((x) => !hasEffect(x, 'heal') && fits(x))) {
       if (hasEffect(a, 'summon')) {
+        if (enemy.ally) continue; // an ally of the character never summons (one companion at a time, roadmap Fase 12)
         const own = run.enemies.filter((e) => e.alive && e.summoner === enemy.id).length;
         if (own < 2) return go(a, null); // (it appears next to the caster)
         continue;
@@ -191,7 +194,8 @@ window.Game = window.Game || {};
         return go(a, { enemyId: target === run.character ? 'character' : target.id });
       }
       if (a.target === 'self' && a.area) {
-        if (A.affected(run, enemy, a, null).includes(target)) return go(a, null);
+        const hit = A.affected(run, enemy, a, null);
+        if (hit.includes(target) && (!enemy.ally || hit.length >= 2)) return go(a, null); // the companion spends an area only on 2 foes or more
         continue;
       }
       if (a.target === 'self') {
@@ -201,6 +205,7 @@ window.Game = window.Game || {};
         return go(a, null);
       }
       if (a.target === 'cell' && HexGrid.distance(enemy.col, enemy.row, target.col, target.row) <= A.rangeOf(enemy, a) && A.cellIsValid(run, enemy, a, target.col, target.row)) {
+        if (enemy.ally && a.area && A.affected(run, enemy, a, { col: target.col, row: target.row }).length < 2) continue; // (as above)
         return go(a, { col: target.col, row: target.row });
       }
     }
@@ -248,8 +253,8 @@ window.Game = window.Game || {};
       if (out) return { type: 'step', col: out.col, row: out.row, moveCost: out.moveCost, blockedLos: false };
     }
 
-    // 2–3. Its abilities (an ally of the character has none for now)
-    if (!enemy.ally) {
+    // 2–3. Its abilities (an ally of the character too: the companion's, roadmap Fase 12)
+    {
       const pick = chooseAbility(run, enemy, budget, target);
       if (pick) return Object.assign({ type: 'ability', blockedLos: false }, pick);
       const data = G().EnemiesData[enemy.typeId] || {};

@@ -585,5 +585,12 @@ window.Game.ItemsData = {
     },
   },
 
-  // No quest items exist yet: the category is already wired through the filter UI and data model (`questItems`).
+  // Quest items (category 'quest'): they weigh nothing, have no value (nobody buys them), cannot be dropped, and survive the character's death
+  // (RunEngine.respawn). The prison's key (roadmap Fase 12): one enemy of the prison's floor carries it; it goes when the character leaves the floor.
+  questItems: {
+    prison_key: {
+      id: 'prison_key', name: 'Prison Key', category: 'quest', icon: 'GiKey', iconColor: '#d4a017', weightKg: 0,
+      description: 'A heavy iron key. It opens the prison of this floor.',
+    },
+  },
 };

@@ -5,7 +5,7 @@
  * that has the merchant's door, the MERCHANT'S ROOM. One map is ACTIVE — it is what `run.level`, `run.enemies`, `run.fog`, `run.loot` and `run.cellEffects` hold, and every engine works on it — and the
  * other waits in `run.parkedMaps`. Time does not stop there (design-doc §4): a parked map remembers when it was left (`parkedAt`, the
  * character's seconds) and, when it is active again, its enemies live the turns that went by at once (catchUp). Going through a
- * passage swaps them; the character's allies come along. `run.mapId`: 'main' | 'secret' | 'merchant'.
+ * passage swaps them; the character's allies come along. `run.mapId`: 'main' | 'secret' | 'merchant' | 'prison' (engine/prison.js).
  *
  * A side map is made the first time it is entered, from the seed written on its door when the floor was made: what happens before
  * cannot change it. Never during a fight (the voices are off).
@@ -127,6 +127,7 @@ window.Game = window.Game || {};
   const SIDE_MAPS = {
     secret: { door: 'secret_door', passage: 'return_passage', make: makeSecretArea, enterText: 'You slip through the secret door.', backText: 'You come back through the secret door.' },
     merchant: { door: 'merchant_door', passage: 'shop_passage', make: makeMerchantRoom, enterText: 'You step into the merchant\u2019s room.', backText: 'You step back onto the floor.' },
+    prison: { door: 'prison_door', passage: 'prison_passage', make: (run, door) => G().Prison.makePrisonRoom(run, door), enterText: 'You step into the prison.', backText: 'You step back onto the floor.' },
   };
   const mapOfDoor = (objectId) => Object.keys(SIDE_MAPS).find((id) => SIDE_MAPS[id].door === objectId) || null;
 
@@ -163,5 +164,5 @@ window.Game = window.Game || {};
   /** Whether `level` is a side map (it has a way back instead of an entrance, and no stairs). */
   const isSideMap = (level) => !!level && Object.keys(SIDE_MAPS).includes(level.kind);
 
-  window.Game.MapSwitch = { enter, goBack, isSideMap, MAP_KEYS, SIDE_MAPS };
+  window.Game.MapSwitch = { enter, goBack, isSideMap, freeCellsNear, MAP_KEYS, SIDE_MAPS };
 })();

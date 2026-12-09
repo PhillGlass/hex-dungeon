@@ -133,6 +133,7 @@ window.Game = window.Game || {};
         if (!r || !r.ok || !action || !action.opens) return;
         if (action.opens === 'shop') window.Game.ShopPanel.open(action.shop); // a shop, or the stash: a screen that stays under the panels of the bar (design-doc §5)
         else if (action.opens === 'stash') window.Game.StashPanel.open();
+        else if (action.opens === 'recruiter') window.Game.RecruiterPanel.open(); // (roadmap Fase 12)
         else if (action.opens === 'creature-info') window.Game.EnemyPanel.openType(action.typeId); // the prisoner's creature (engine/prison.js)
         else if (action.opens === 'free') confirmFree(col, row, action.typeId);
       },
@@ -213,6 +214,7 @@ window.Game = window.Game || {};
       onAddToQuickSlot: (itemId, slotKey, part, quantity) => app.dispatch(Commands.addToQuickSlot, itemId, slotKey, part, quantity),
       onStowInQuickSlot: (slotKey) => app.dispatch(Commands.stowInQuickSlot, slotKey),
       onDismissCompanion: () => app.dispatch(Commands.dismissCompanion),
+      onHire: (typeId) => app.dispatch(Commands.hire, typeId),
       onDropEquipped: (slotKey, quantity) => app.dispatch(Commands.dropEquipped, slotKey, quantity),
       onUseQuickSlot: (slotKey) => onUseQuickSlot(slotKey),
       onLearnSkill: (abilityId) => app.dispatch(Commands.learnSkill, abilityId),

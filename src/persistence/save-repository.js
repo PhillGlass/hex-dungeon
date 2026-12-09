@@ -128,6 +128,7 @@ window.Game = window.Game || {};
       if (v.prisonOpened === true) out[g].prisonOpened = true;
       if (v.prisonerTaken === true) out[g].prisonerTaken = true;
       if (typeof v.prisonerTypeId === 'string') out[g].prisonerTypeId = v.prisonerTypeId; // (checked when the prison is made)
+      if (Array.isArray(v.recruits)) out[g].recruits = v.recruits.filter((id) => typeof id === 'string'); // the recruiter's candidates (engine/recruit.js; checked when asked)
     });
     return out;
   }

@@ -98,16 +98,24 @@ window.Game = window.Game || {};
     if (G().EnemiesData[typeId]) show(G().Enemy.createEnemy(typeId));
   }
 
-  function show(enemy) {
+  function body(enemy) {
     const P = G().SheetParts;
-    const body = el('div', { class: 'char-panel enemy-panel' }, [
+    return el('div', { class: 'char-panel enemy-panel' }, [
       header(enemy), attributes(enemy), P.vitals(enemy),
       P.section('Combat', [P.combat(enemy, false)].concat(P.attacks(enemy))),
       P.resistances(enemy, true), P.activeEffects(enemy, true), abilities(enemy),
     ]);
-    const footer = enemy.companion ? [{ label: 'Dismiss', onClick: () => confirmDismiss(enemy) }] : [];
-    G().Modal.open('Info', body, footer); // a centred window, closed by its cross (or a tap outside)
   }
 
-  window.Game.EnemyPanel = { init, open, openType };
+  /** The sheet of a creature of `typeId` as a sub-view of a sheet (the recruiter's candidates): `{ title, body }` for Sheet.push. */
+  function infoView(typeId) {
+    return { title: el('div', { class: 'modal-title', text: 'Info' }), body: body(G().Enemy.createEnemy(typeId)) };
+  }
+
+  function show(enemy) {
+    const footer = enemy.companion ? [{ label: 'Dismiss', onClick: () => confirmDismiss(enemy) }] : [];
+    G().Modal.open('Info', body(enemy), footer); // a centred window, closed by its cross (or a tap outside)
+  }
+
+  window.Game.EnemyPanel = { init, open, openType, infoView };
 })();

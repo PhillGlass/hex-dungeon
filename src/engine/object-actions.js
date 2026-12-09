@@ -99,6 +99,11 @@ window.Game = window.Game || {};
       unavailable: (run) => (run.mode === 'combat' ? 'In combat' : null),
       apply() {},
     },
+    recruit: { // the recruiter (roadmap Fase 12): its screen (ui/recruiter-panel.js), hiring is engine/recruit.js
+      seconds: () => 0, opens: 'recruiter',
+      unavailable: (run) => (run.mode === 'combat' ? 'In combat' : null),
+      apply() {},
+    },
     stash: {
       seconds: () => 0, opens: 'stash',
       unavailable: (run) => (run.mode === 'combat' ? 'In combat' : null),

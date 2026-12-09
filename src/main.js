@@ -386,6 +386,7 @@
     Game.EquipPanel.init(modalController);
     Game.ShopPanel.init(modalController);
     Game.StashPanel.init(modalController);
+    Game.RecruiterPanel.init(modalController);
     Game.CraftPanel.init(modalController);
     Game.AbilityPanel.init(modalController);
     Game.EnemyPanel.init(modalController);

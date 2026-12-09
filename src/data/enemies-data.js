@@ -13,6 +13,7 @@
  * on the weapon's own range/speed (see main.js's processEnemiesTurn) —
  * so today this value is stored but not yet branched on anywhere.
  *
+ * `recruitable`: the recruiter of the mini towns may offer it as a companion (roadmap Fase 12, engine/recruit.js); never a boss.
  * Where it appears and how often is not here: each region lists its creatures with their weights (regions-data.js, design-doc §9).
  *
  * How it gathers with others (design-doc §9 «Popolazione», level/encounter-builder.js): `type` (beast, humanoid, undead…: for the rules)
@@ -72,7 +73,7 @@ window.Game.EnemiesData = {
     xpReward: 0,
   },
   goblin_shaman: {
-    id: 'goblin_shaman',
+    id: 'goblin_shaman', recruitable: true,
     name: 'Goblin Shaman',
     type: 'humanoid', family: 'goblin', role: 'support', minCompanions: 4, maxPerEncounter: 1, // only in a goblin encounter of 5 or more, one at most
     icon: 'GiWizardFace',
@@ -93,7 +94,7 @@ window.Game.EnemiesData = {
     xpReward: 13,
   },
   cultist: {
-    id: 'cultist',
+    id: 'cultist', recruitable: true,
     name: 'Cultist',
     type: 'humanoid', family: 'cultist', role: 'core', packSize: { min: 1, max: 2 }, packWith: 'species',
     icon: 'GiCultist',
@@ -172,7 +173,7 @@ window.Game.EnemiesData = {
   },
 
   goblin_raider: {
-    id: 'goblin_raider',
+    id: 'goblin_raider', recruitable: true,
     name: 'Goblin Raider',
     type: 'humanoid', family: 'goblin', role: 'core', packSize: { min: 2, max: 4 }, packWith: 'family', // a coward alone, dangerous in a pack
     icon: 'GiGoblinHead',
@@ -201,7 +202,7 @@ window.Game.EnemiesData = {
   },
 
   goblin_archer: {
-    id: 'goblin_archer',
+    id: 'goblin_archer', recruitable: true,
     name: 'Goblin Archer',
     type: 'humanoid', family: 'goblin', role: 'member', // only with goblins
     icon: 'GiGoblinHead',
@@ -244,7 +245,7 @@ window.Game.EnemiesData = {
     xpReward: 60,
   },
   orc: {
-    id: 'orc', name: 'Orc', type: 'humanoid', family: 'orc', role: 'core', packSize: { min: 1, max: 3 }, packWith: ['orc', 'goblin'], // ITS TRAIT, the brute
+    id: 'orc', recruitable: true, name: 'Orc', type: 'humanoid', family: 'orc', role: 'core', packSize: { min: 1, max: 3 }, packWith: ['orc', 'goblin'], // ITS TRAIT, the brute
     icon: 'GiOrcHead', iconColor: '#65a30d', aiBehavior: 'melee', temperament: 'aggressive', visionRadius: 6,
     baseStats: { hp: 16, mana: 12, strength: 16, agility: 10, constitution: 14, intelligence: 6 }, // two steps and a blow fit in a turn (6.0 s)
     naturalWeapon: null, equipmentItemIds: { hand1: 'axe', body1: 'leather_jerkin' }, protections: [],
@@ -270,7 +271,7 @@ window.Game.EnemiesData = {
     xpReward: 22,
   },
   warg: {
-    id: 'warg', name: 'Warg', type: 'beast', family: 'wolf', role: 'core', packSize: { min: 2, max: 3 }, packWith: 'species',
+    id: 'warg', recruitable: true, name: 'Warg', type: 'beast', family: 'wolf', role: 'core', packSize: { min: 2, max: 3 }, packWith: 'species',
     icon: 'GiWolfHead', iconColor: '#a8a29e', aiBehavior: 'melee', temperament: 'aggressive', visionRadius: 7,
     baseStats: { hp: 12, mana: 0, strength: 13, agility: 16, constitution: 12, intelligence: 3 },
     naturalWeapon: {
@@ -296,7 +297,7 @@ window.Game.EnemiesData = {
     xpReward: 150,
   },
   skeleton_warrior: {
-    id: 'skeleton_warrior', name: 'Skeleton Warrior', type: 'undead', family: 'skeleton', role: 'core', packSize: { min: 1, max: 3 }, packWith: 'family',
+    id: 'skeleton_warrior', recruitable: true, name: 'Skeleton Warrior', type: 'undead', family: 'skeleton', role: 'core', packSize: { min: 1, max: 3 }, packWith: 'family',
     icon: 'GiSkeleton', iconColor: '#e7e5e4', aiBehavior: 'melee', temperament: 'aggressive', visionRadius: 6,
     baseStats: { hp: 20, mana: 0, strength: 14, agility: 11, constitution: 12, intelligence: 1 },
     naturalWeapon: null, equipmentItemIds: { hand1: 'ancient_sword' }, protections: [],
@@ -307,7 +308,7 @@ window.Game.EnemiesData = {
     xpReward: 40,
   },
   skeleton_archer: {
-    id: 'skeleton_archer', name: 'Skeleton Archer', type: 'undead', family: 'skeleton', role: 'member',
+    id: 'skeleton_archer', recruitable: true, name: 'Skeleton Archer', type: 'undead', family: 'skeleton', role: 'member',
     icon: 'GiSkeleton', iconColor: '#d6d3d1', aiBehavior: 'ranged', temperament: 'aggressive', visionRadius: 7,
     baseStats: { hp: 16, mana: 0, strength: 10, agility: 15, constitution: 10, intelligence: 1 },
     naturalWeapon: null, equipmentItemIds: { hand1: 'bone_bow' }, protections: [],

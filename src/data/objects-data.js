@@ -126,6 +126,15 @@ window.Game.ObjectData = {
     icon: 'GiCrystalBall', iconColor: '#e0b44c',
     art: 'stand',
   },
+  // The recruiter of the mini towns (roadmap Fase 12, engine/recruit.js): a person like the shopkeepers (`npc`: its pictures `npc-recruiter…`
+  // in assets/entities), the sign of a tavern as its icon until there is one. Hire opens its screen (ui/recruiter-panel.js).
+  recruiter: {
+    id: 'recruiter', name: 'Recruiter', description: 'A broker of sellswords: for a price, one of them fights at your side.',
+    blocksMovement: true, blocksLoS: false,
+    actions: [{ id: 'recruit', label: 'Hire' }], npc: true,
+    icon: 'GiTavernSign', iconColor: '#e0b44c',
+    art: 'stand',
+  },
   // The chest of the mini towns (design-doc §5 «Baule»): the same things in every town.
   stash: {
     id: 'stash', name: 'Stash', description: 'Your own chest: what you leave in it waits for you in every town.',

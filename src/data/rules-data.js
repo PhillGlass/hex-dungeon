@@ -116,6 +116,7 @@ window.Game.Rules = {
 
   // --- Discovery / disarm / concentration (formula terms) -------------------
   passageSeconds: 2, // Enter / Go back (design-doc §15)
+  recruit: { priceXpFactor: 6, fromRegion: 2, fromPrevious: 1 }, // the recruiter (roadmap Fase 12): a companion costs its XP × priceXpFactor; its candidates, of different creatures, so many from the region of the town and from the one before
   chestSeconds: 2, // Open a chest (design-doc §16); looking inside an open one is free
   discovery: {
     trapPassiveBase: 0.25, trapPassivePerInt: 0.04,
@@ -177,7 +178,7 @@ window.Game.Rules = {
     merchantRoom: { height: { min: 5, max: 7 }, sideWallChance: 0.3, fountainChance: 0.35, merchantLastRows: 3 },
     prisonRoom: { height: { min: 5, max: 7 }, sideWallChance: 0.3, prisonerLastRows: 3 }, // the prison (roadmap Fase 12): as the merchant's room, no fountain
     // the mini town (design-doc §2): its free rows between the entrance and the stairs, a few walls, its people (data/objects-data.js) and a fountain
-    town: { rows: { min: 9, max: 11 }, walls: { min: 2, max: 4 }, people: ['armourer', 'alchemist', 'arcanist', 'stash', 'fountain'], rowsFromStairs: 2 },
+    town: { rows: { min: 9, max: 11 }, walls: { min: 2, max: 4 }, people: ['armourer', 'alchemist', 'arcanist', 'recruiter', 'stash', 'fountain'], rowsFromStairs: 2 },
     chest: { rareChance: 0.6, fineCount: 2, twoPotionsChance: 0.25, gold: { min: 25, max: 50 }, lastRows: 4 }, // always 1 potion, 2 at twoPotionsChance; // gold × the grade T; // the chest of a secret area (design-doc §16)
     secretArea: { enemies: { min: 0, max: 2 }, rowsPerEnemy: 3, sideWallChance: 0.3, obstacles: { min: 1, max: 3 }, doorRowsFromEntrance: 8, doorRowsFromExit: 9 },
     floorsPerRegion: 3, // the floors of dungeon of a region, then its mini town (design-doc §2, data/regions-data.js, level/regions.js): one of them has the secret door

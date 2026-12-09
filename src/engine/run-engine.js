@@ -33,7 +33,7 @@ window.Game = window.Game || {};
   /**
    * The record of the visit to a region that floor `depth` belongs to (design-doc §15): which of its floors has the secret door and which the
    * merchant's door and which the prison's (each drawn apart: they may be the same floor), drawn the first time a floor of the visit begins; whether its
-   * chest was opened; whether the prison was opened, its prisoner's creature and whether it was freed (engine/prison.js); the
+   * chest was opened; whether the prison was opened, its prisoner's creature and whether it was freed (engine/prison.js); the recruiter's candidates (engine/recruit.js); the
    * stocks of its shops (ShopEngine). Kept with the hero: dying regenerates a floor, not what it holds. Each pass through a region has its own (a
    * region met again in a later cycle draws a new one). A record saved before the merchant draws its merchant's floor when it is first asked.
    */

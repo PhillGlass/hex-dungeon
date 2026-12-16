@@ -151,6 +151,9 @@ window.Game.Rules = {
   wands: { modPerTier: 4 }, // the grade of a wand is ceil(modifier / 4): grade 1 = modifier 1–4, 2 = 5–8… (design-doc §5)
   loot: {
     tierFalloff: 0.5, // the weight of an item for every grade of region below T − 1 (its tier against the grade, design-doc §16)
+    // What has been missing comes up more often (design-doc §16 «Compensazione»): for every floor in a row whose remains, crate and fallen enemies
+    // gave none, the weight of its items in the remains and the crates grows by `step` (× 1 + step × floors); one found sets it back.
+    drought: { step: 0.5, kinds: { healing: ['health_potion', 'greater_health_potion'], repair: ['repair_kit'] } },
   },
 
   // --- Level generation -------------------------------------------------------
@@ -163,8 +166,9 @@ window.Game.Rules = {
     edgeWallChance: 0.22, // ragged side columns
     groupRadius: 2, // the creatures of an encounter stand within 2 cells of its leader (as the room allows)
     enemyMinRowsFromEntrance: 8, // no enemy in the 8 rows from the entrance (row 0 = the character's row): it does not start in a fight
-    remainsCount: { min: 1, max: 2 }, remainsFirstRow: 6, remainsRowsFromEnd: 6, remainsGold: { min: 0, max: 8 }, // adventurer remains (rows counted from the entrance row); the gold × the grade T
+    remainsCount: { min: 2, max: 3 }, remainsFirstRow: 6, remainsRowsFromEnd: 6, remainsGold: { min: 0, max: 8 }, // adventurer remains (rows counted from the entrance row); the gold × the grade T
     remainsItems: 2, // how many different random items lie on each remains cell (catalog C.7)
+    crate: { chance: 0.6 }, // a supply crate on a floor (design-doc §16), where the remains may lie; what it holds: loot-table-data.js SupplyTable
     clustersPerRoom: { min: 1, max: 3 }, bigRoomRows: 7, // a room longer than this gets one more cluster
     clusterSize: { passable: { min: 1, max: 4 }, impassable: { min: 1, max: 2 } }, clusterStartTries: 5,
     fountainDivisor: 28, fountainRange: { min: 0.25, max: 0.75 },

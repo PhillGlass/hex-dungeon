@@ -39,8 +39,8 @@ window.Game = window.Game || {};
         if (G().Companion.restore(run)) G().Events.say(run, G().Companion.of(run), 'restored'); // the companion too (roadmap Fase 12)
       },
     },
-    // The chest (design-doc §16): Open, 2 s, also in a fight: its gold goes to the character at once, the rest waits in the loot sheet.
-    // Once open it stays open (for the whole group of floors, even after a death): Look inside (0 s) while something is left.
+    // The chest and the supply crate (design-doc §16): Open, 2 s, also in a fight: their gold goes to the character at once, the rest waits in the
+    // loot sheet; Look inside (0 s) while something is left. The chest (`oncePerPassage`) stays open for the whole group of floors, even after a death.
     open: {
       seconds: (run, cell) => (cell.object.used ? 0 : G().Rules.chestSeconds),
       label: (run, cell) => (cell.object.used ? 'Look inside' : 'Open'),
@@ -49,14 +49,16 @@ window.Game = window.Game || {};
         if (cell.object.used) return;
         const { Events, EntityModel } = G();
         cell.object.used = true;
-        G().RunEngine.secretOf(run, run.floor).chestOpened = true; // never a full chest again in this group of floors
+        const data = G().ObjectData[cell.object.id];
+        if (data.oncePerPassage) G().RunEngine.secretOf(run, run.floor).chestOpened = true; // never a full chest again in this group of floors
+        const name = data.name.toLowerCase();
         const bundle = run.loot[key];
         if (bundle && bundle.gold > 0) {
           EntityModel.addGold(run.character, bundle.gold);
-          Events.log(run, `You open the chest and take ${bundle.gold} gold.`, 'loot');
+          Events.log(run, `You open the ${name} and take ${bundle.gold} gold.`, 'loot');
           bundle.gold = 0;
           if (bundle.items.length === 0) delete run.loot[key];
-        } else Events.log(run, 'You open the chest.', 'loot');
+        } else Events.log(run, `You open the ${name}.`, 'loot');
       },
     },
     // The passages between the maps of the floor (design-doc §15): 2 s, never during a fight.

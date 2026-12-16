@@ -94,7 +94,7 @@ window.Game = window.Game || {};
     const character = controller.getCharacter();
     const buying = state.tab === 'buy';
     const stacks = buying ? stock().items
-      : character.inventory.filter((s) => G().ShopEngine.buys(shopData(), EM().lookupItem(s.itemId))); // (ingredients have no value: never)
+      : character.inventory.filter((s) => G().ShopEngine.buys(shopData(), EM().lookupItem(s.itemId))); // (ingredients: only the alchemists buy them)
     const dataOf = (s) => EM().lookupItem(s.itemId);
     const present = FILTERS.filter((f) => stacks.some((s) => dataOf(s) && f.categories.includes(dataOf(s).category)));
     if (state.filter !== 'all' && !present.some((f) => f.id === state.filter)) state.filter = 'all';

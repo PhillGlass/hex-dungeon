@@ -90,6 +90,7 @@ window.Game.EnemiesData = {
       { itemId: 'goblin_ear', chance: 0.4, quantity: 1 },
       { itemId: 'glowing_mushroom', chance: 0.3, quantity: 1 },
       { itemId: 'mana_potion', chance: 0.1, quantity: 1 },
+      { itemId: 'health_potion', chance: 0.08, quantity: 1 }, // a humanoid may carry a potion (design-doc §16); a beast never
     ],
     xpReward: 13,
   },
@@ -108,7 +109,7 @@ window.Game.EnemiesData = {
     protections: [],
     abilities: ['curse', 'dark_bolt'], // ITS TRAIT, the curse: it weakens from afar while its master's dead come on (Dark Bolt: cheap, no status)
     goldRange: { min: 8, max: 20 },
-    lootTable: [{ itemId: 'ritual_ash', chance: 0.5, quantity: 1 }],
+    lootTable: [{ itemId: 'ritual_ash', chance: 0.5, quantity: 1 }, { itemId: 'health_potion', chance: 0.08 }],
     xpReward: 40,
   },
   cave_spider: {
@@ -195,8 +196,9 @@ window.Game.EnemiesData = {
     goldRange: { min: 2, max: 8 },
     lootTable: [
       { itemId: 'goblin_ear', chance: 0.4, quantity: 1 },
-      { itemId: 'short_sword', chance: 0.1, quantity: 1 }, // what it fought with, worn (Rules.enemyDropDurability)
-      { itemId: 'wooden_shield', chance: 0.1, quantity: 1 },
+      { itemId: 'short_sword', chance: 0.15, quantity: 1 }, // what it fought with, worn (Rules.enemyDropDurability)
+      { itemId: 'wooden_shield', chance: 0.15, quantity: 1 },
+      { itemId: 'health_potion', chance: 0.08, quantity: 1 },
     ],
     xpReward: 12,
   },
@@ -225,7 +227,8 @@ window.Game.EnemiesData = {
     lootTable: [
       { itemId: 'goblin_ear', chance: 0.4, quantity: 1 },
       { itemId: 'wooden_arrows', chance: 0.5, quantity: { min: 2, max: 6 } },
-      { itemId: 'short_bow', chance: 0.1, quantity: 1 }, // what it fought with, worn
+      { itemId: 'short_bow', chance: 0.15, quantity: 1 }, // what it fought with, worn
+      { itemId: 'health_potion', chance: 0.08, quantity: 1 },
     ],
     xpReward: 10,
   },
@@ -251,7 +254,7 @@ window.Game.EnemiesData = {
     naturalWeapon: null, equipmentItemIds: { hand1: 'axe', body1: 'leather_jerkin' }, protections: [],
     abilities: ['charge', 'war_cry'], // and a Charge: it closes the distance when it can (design-doc §9)
     goldRange: { min: 5, max: 15 },
-    lootTable: [{ itemId: 'orc_tusk', chance: 0.4, quantity: 1 }, { itemId: 'axe', chance: 0.1, quantity: 1 }, { itemId: 'leather_jerkin', chance: 0.1, quantity: 1 }],
+    lootTable: [{ itemId: 'orc_tusk', chance: 0.4, quantity: 1 }, { itemId: 'axe', chance: 0.15, quantity: 1 }, { itemId: 'leather_jerkin', chance: 0.15, quantity: 1 }, { itemId: 'health_potion', chance: 0.08, quantity: 1 }],
     xpReward: 25,
   },
   acid_slime: {
@@ -304,7 +307,7 @@ window.Game.EnemiesData = {
     innate: { resist: { slashing: 0.5, piercing: 0.5, blunt: -0.5 } }, // ITS TRAIT, the bones: blades and arrows pass between the ribs, a blunt blow shatters them
     abilities: [],
     goldRange: { min: 0, max: 0 },
-    lootTable: [{ itemId: 'bone_dust', chance: 0.5, quantity: 1 }, { itemId: 'ancient_sword', chance: 0.1, quantity: 1 }],
+    lootTable: [{ itemId: 'bone_dust', chance: 0.5, quantity: 1 }, { itemId: 'ancient_sword', chance: 0.15, quantity: 1 }],
     xpReward: 40,
   },
   skeleton_archer: {
@@ -315,7 +318,7 @@ window.Game.EnemiesData = {
     innate: { resist: { slashing: 0.5, piercing: 0.5, blunt: -0.5 } }, // the bones, from afar
     abilities: [],
     goldRange: { min: 0, max: 0 },
-    lootTable: [{ itemId: 'bone_dust', chance: 0.5, quantity: 1 }, { itemId: 'bone_bow', chance: 0.1, quantity: 1 }, { itemId: 'wooden_arrows', chance: 0.5, quantity: { min: 2, max: 6 } }],
+    lootTable: [{ itemId: 'bone_dust', chance: 0.5, quantity: 1 }, { itemId: 'bone_bow', chance: 0.15, quantity: 1 }, { itemId: 'wooden_arrows', chance: 0.5, quantity: { min: 2, max: 6 } }],
     xpReward: 40,
   },
   ghoul: {

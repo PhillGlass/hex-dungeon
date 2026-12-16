@@ -158,6 +158,7 @@ window.Game = window.Game || {};
     // 5. Fountains of Life, then adventurer remains (both on cells that stay reachable).
     placeFountains(level, rng, onPath, protectedKeys);
     placeRemains(level, rng, protectedKeys);
+    placeCrate(level, rng, protectedKeys);
     // 6. Hidden traps (design-doc §15): on any walkable cell, about half of them on the guaranteed path.
     placeTraps(level, rng, depth, onPath, protectedKeys);
     // 7. The secret door, on the one floor of the group that has it (RunEngine decides which); then the merchant's door (design-doc §15),
@@ -509,14 +510,17 @@ window.Game = window.Game || {};
     });
   }
 
-  /** True if every fountain of the level has at least one walkable neighbour reachable from the entrance, and the exit is reachable. */
-  function fountainsAccessible(level) {
+  /**
+   * True if every object standing on the floor of the level (a fountain, a supply crate; not a door, which is in a wall) has at least one walkable
+   * neighbour reachable from the entrance, and the exit is reachable.
+   */
+  function objectsAccessible(level) {
     const hex = window.Game.HexGrid;
     const reach = reachableFromEntrance(level);
     if (!reach[hex.key(level.exit.col, level.exit.row)]) return false;
     return Object.keys(level.cells).every((k) => {
       const cell = level.cells[k];
-      if (!cell.object || cell.object.id !== 'fountain') return true;
+      if (!cell.object || (window.Game.ObjectData[cell.object.id] || {}).onWall) return true;
       const [col, row] = k.split(',').map(Number);
       return hex.neighbors(col, row).some((n) => reach[hex.key(n.col, n.row)]);
     });
@@ -552,7 +556,7 @@ window.Game = window.Game || {};
       for (let i = 0; i < candidates.length; i++) {
         const cell = level.cells[candidates[i]];
         window.Game.Level.setObject(cell, 'fountain');
-        if (fountainsAccessible(level)) break;
+        if (objectsAccessible(level)) break;
         level.cells[candidates[i]] = window.Game.Level.makeCell('floor'); // would cut something off: take it back
       }
     }
@@ -583,10 +587,47 @@ window.Game = window.Game || {};
   }
 
   /**
-   * The loot lying on the remains of a floor: `random(0..8) × T` gold (the grade of the region) and random items from the loot table.
-   * Returns [{ col, row, gold, items }]; the run puts them among the loot on the ground.
+   * A SUPPLY CRATE (design-doc §16), with `Rules.generation.crate.chance`: on a cell where remains could lie (placeRemains), never where it would
+   * cut something off (it cannot be walked on). Its content is made by crateLoot.
    */
-  function remainsLoot(level, rng, depth) {
+  function placeCrate(level, rng, protectedKeys) {
+    const hex = window.Game.HexGrid;
+    const Rng = window.Game.Rng;
+    const g = window.Game.Rules.generation;
+    if (!Rng.chance(rng, g.crate.chance)) return;
+    const playable = level.height - 1;
+    const reach = reachableFromEntrance(level);
+    const candidates = [];
+    for (let row = level.entrance.row + g.remainsFirstRow; row <= level.entrance.row + playable - g.remainsRowsFromEnd; row++) {
+      for (let col = 0; col < level.width; col++) {
+        const key = hex.key(col, row);
+        const cell = level.cells[key];
+        if (cell && cell.terrain === 'floor' && cell.walkable && !cell.object && reach[key] && !protectedKeys[key] && level.bands.indexOf(row) === -1) candidates.push(key);
+      }
+    }
+    Rng.shuffle(rng, candidates);
+    for (let i = 0; i < candidates.length; i++) {
+      window.Game.Level.setObject(level.cells[candidates[i]], 'crate');
+      if (objectsAccessible(level)) return;
+      level.cells[candidates[i]] = window.Game.Level.makeCell('floor'); // would cut something off: take it back
+    }
+  }
+
+  /** What the supply crate of a floor holds (LootEngine.rollCrate), or null without one: { col, row, gold, items }. `drought`: run.drought. */
+  function crateLoot(level, rng, depth, drought) {
+    const key = Object.keys(level.cells).find((k) => level.cells[k].object && level.cells[k].object.id === 'crate');
+    if (!key) return null;
+    const [col, row] = key.split(',').map(Number);
+    const bundle = window.Game.LootEngine.rollCrate(rng, window.Game.Regions.grade(depth), { ingredients: window.Game.Regions.regionOf(depth).ingredients, drought });
+    return { col, row, gold: bundle.gold, items: bundle.items };
+  }
+
+  /**
+   * The loot lying on the remains of a floor: `random(0..8) × T` gold (the grade of the region) and random items from the loot table and the
+   * ingredients of the region. `drought`: run.drought (LootEngine.droughtFactor). Returns [{ col, row, gold, items }]; the run puts them among the loot
+   * on the ground.
+   */
+  function remainsLoot(level, rng, depth, drought) {
     const Rng = window.Game.Rng;
     const g = window.Game.Rules.generation;
     const out = [];
@@ -595,7 +636,7 @@ window.Game = window.Game || {};
       if (cell.terrain !== 'remains') return;
       const [col, row] = key.split(',').map(Number);
       const grade = window.Game.Regions.grade(depth);
-      const items = window.Game.LootEngine.rollRemainsItems(rng, grade, g.remainsItems);
+      const items = window.Game.LootEngine.rollRemainsItems(rng, grade, g.remainsItems, { ingredients: window.Game.Regions.regionOf(depth).ingredients, drought });
       out.push({ col, row, gold: Rng.randInt(rng, g.remainsGold.min, g.remainsGold.max) * grade, items });
     });
     return out;
@@ -733,5 +774,5 @@ window.Game = window.Game || {};
     return spawns;
   }
 
-  window.Game.LevelGenerator = { generateFloor, generateSecretArea, generateMerchantRoom, generatePrisonRoom, generateTown, remainsLoot, populateFloor, roomsOf, reachableFromEntrance };
+  window.Game.LevelGenerator = { generateFloor, generateSecretArea, generateMerchantRoom, generatePrisonRoom, generateTown, remainsLoot, crateLoot, populateFloor, roomsOf, reachableFromEntrance };
 })();

@@ -29,13 +29,13 @@ window.Game.LootTable = [
   { itemId: 'potion_of_stone_skin', weight: 3 },
   { itemId: 'potion_of_evasion', weight: 3 },
   { itemId: 'potion_of_warding', weight: 3 },
-  { itemId: 'short_bow', weight: 10 },
+  { itemId: 'short_bow', weight: 20 },
   { itemId: 'long_bow', weight: 10 },
   { itemId: 'wooden_arrows', weight: 8, quantity: { min: 4, max: 12 } },
   { itemId: 'fire_flask', weight: 4, quantity: { min: 1, max: 2 } },
   { itemId: 'greater_fire_flask', weight: 4, quantity: { min: 1, max: 2 } },
   { itemId: 'net', weight: 3 },
-  { itemId: 'repair_kit', weight: 8 },
+  { itemId: 'repair_kit', weight: 12 },
   { itemId: 'caltrops_bag', weight: 3 },
   { itemId: 'venom_unguent', weight: 3 }, // the unguents (design-doc §5 «Alchimia»): found now and then, made by the character
   { itemId: 'fire_oil', weight: 2 },
@@ -44,7 +44,7 @@ window.Game.LootTable = [
   { itemId: 'wand_of_frost', weight: 10 },
   { itemId: 'wand_of_lightning', weight: 6 },
   { itemId: 'wand_of_binding', weight: 6 },
-  { itemId: 'long_sword', weight: 10 },
+  { itemId: 'long_sword', weight: 5 }, // (the hero starts with one)
   { itemId: 'axe', weight: 10 },
   { itemId: 'ancient_sword', weight: 10 },
   { itemId: 'bone_bow', weight: 10 },
@@ -53,9 +53,9 @@ window.Game.LootTable = [
   { itemId: 'light_armor', weight: 10 },
   { itemId: 'leather_jerkin', weight: 10 },
   { itemId: 'heavy_armor', weight: 10 },
-  { itemId: 'dagger', weight: 10 },
+  { itemId: 'dagger', weight: 15 },
   { itemId: 'short_sword', weight: 10 },
-  { itemId: 'cudgel', weight: 10 },
+  { itemId: 'cudgel', weight: 15 },
   { itemId: 'rapier', weight: 10 },
   { itemId: 'whip', weight: 10 },
   { itemId: 'studded_mace', weight: 10 },
@@ -87,7 +87,30 @@ window.Game.LootTable = [
 ];
 
 window.Game.RemainsTable = {
-  categories: { consumable: 45, weapon: 25, protection: 25, accessory: 5, wand: 4 },
+  categories: { consumable: 45, weapon: 35, protection: 20, ingredient: 15, accessory: 5, wand: 4 }, // ingredient: of its region (regions-data `ingredients`)
   quality: { common: 80, fine: 17, rare: 3 },
+  ingredientQuantity: { min: 1, max: 2 },
+};
+
+/**
+ * SupplyTable (design-doc §16 «Casse di provviste»): what a supply crate holds — `draws` items by weight from `items` (a potion with a tier never
+ * above the grade of the region, as in the loot table; two of a kind make one stack), `ingredients` the weight of a draw of the ingredients of the
+ * region (`ingredientQuantity` of one of them); then with `equipmentChance` one common weapon or protection, drawn as in the remains.
+ */
+window.Game.SupplyTable = {
+  draws: 2,
+  items: [
+    { itemId: 'health_potion', weight: 30 },
+    { itemId: 'greater_health_potion', weight: 15 },
+    { itemId: 'repair_kit', weight: 25 },
+    { itemId: 'mana_potion', weight: 10 },
+    { itemId: 'greater_mana_potion', weight: 5 },
+    { itemId: 'wooden_arrows', weight: 10, quantity: { min: 4, max: 12 } },
+    { itemId: 'antidote', weight: 8 },
+    { itemId: 'fire_flask', weight: 5 },
+  ],
+  ingredients: 25,
+  ingredientQuantity: { min: 2, max: 3 },
+  equipmentChance: 0.4,
 };
 

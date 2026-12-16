@@ -44,7 +44,19 @@ window.Game.ObjectData = {
     blocksMovement: true, blocksLoS: false,
     actions: [{ id: 'open', label: 'Open' }],
     icon: 'GiChest', iconColor: '#e0b44c', usedIcon: 'GiOpenChest', usedIconColor: '#8a7a55',
+    oncePerPassage: true, // opened, it stays open and empty for the whole pass through the region, even after a death (engine/object-actions.js)
     art: 'stand', // like the fountain: chest.png / chest-used.png, by theme or by default, else the icon
+  },
+
+  // The supply crate (design-doc §16): on a floor of dungeon, 60% of the time; it opens as the chest, but it comes back with the floor (a new one
+  // after a death) and holds provisions, not treasure. Pictures: crate.png / crate-used.png, by theme or by default, else the icon.
+  crate: {
+    id: 'crate', name: 'Supply Crate', description: 'A wooden crate of provisions, left by those who came before.',
+    usedName: 'Open Crate', usedDescription: 'Its boards are pried loose.',
+    blocksMovement: true, blocksLoS: false,
+    actions: [{ id: 'open', label: 'Open' }],
+    icon: 'GiWoodenCrate', iconColor: '#b8865b', usedIconColor: '#6b5a48',
+    art: 'stand',
   },
 
   // --- Passages between the maps of a floor (design-doc §15): on a wall cell, touched from a cell next to it ---

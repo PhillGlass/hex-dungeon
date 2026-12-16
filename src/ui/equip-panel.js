@@ -299,7 +299,7 @@ window.Game = window.Game || {};
       actions.push({ label: 'Repair\u2026', onClick: () => openRepair() });
     } else if (inQuickSlot) {
       actions.push(EM().isWieldable(item)
-        ? { label: 'Equip', onClick: () => { state.expanded = null; controller.onUseQuickSlot(slotKey); } }
+        ? { label: 'Equip', onClick: () => { state.expanded = null; openHandChooser(slotKey); } } // (here with the comparison, as from the backpack)
         : { label: 'Use', onClick: () => { controller.onUseQuickSlot(slotKey); afterChange(); } });
     } else if (EM().isWieldable(item) && EM().emptyQuickSlotKeys(character).length > 0) {
       actions.push({ label: 'Put in quick slot', onClick: () => { controller.onStowInQuickSlot(slotKey); afterChange(); } });
@@ -418,16 +418,21 @@ window.Game = window.Game || {};
 
   /**
    * A weapon or shield in a quick slot is tapped (on the quick bar or in this screen): which hand? A two-handed weapon takes both and does not ask. What the
-   * hand holds goes into the quick slot this item leaves; the seconds are those of the swap (design-doc §4).
+   * hand holds goes into the quick slot this item leaves; the seconds are those of the swap (design-doc §4). In this screen, when something comes out of the
+   * hands, the comparison first, as from the backpack (design-doc §10 «Confronto oggetti»); from the quick bar of the map the swap is at once.
    */
   function openHandChooser(slotKey) {
     const character = controller.getCharacter();
     const item = character.equipment[slotKey];
     if (!item) return;
     const swap = (hand) => { controller.onSwapFromQuickSlot(slotKey, hand); if (isOpen()) afterChange(); else M().closeAll(); };
-    if (item.twoHanded || EM().isShield(item)) { swap(EM().handFor(item, 'hand1')); return; } // (both hands, or a shield's own hand: no question)
+    const choose = (hand) => {
+      if (!isOpen() || EM().equipmentAfterSwap(character, slotKey, hand).displaced.length === 0) { swap(hand); return; }
+      showView(M().comparisonView(G().ItemCompare.compareSwap(character, slotKey, hand), () => swap(hand), back));
+    };
+    if (item.twoHanded || EM().isShield(item)) { choose(EM().handFor(item, 'hand1')); return; } // (both hands, or a shield's own hand: no question)
     slotChoiceView(`${item.name} \u2014 which hand? (${G().Stats.swapSeconds(character)} s)`, ['hand1', 'hand2'], item.icon,
-      (occupant) => (occupant ? `${occupant.name} goes to a quick slot` : 'Empty'), swap, G().EntityModel.iconColorOf(item));
+      (occupant) => (occupant ? `${occupant.name} goes to a quick slot` : 'Empty'), (hand) => { if (isOpen()) back(); choose(hand); }, G().EntityModel.iconColorOf(item));
   }
 
   /**

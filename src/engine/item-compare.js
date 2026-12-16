@@ -96,10 +96,24 @@ window.Game = window.Game || {};
    * absorption, dodge and weight are the character's totals. Returns `{ oldName, newName, rows }`; `oldName` lists what goes away.
    */
   function compareEquip(character, incoming, slotKey) {
-    const { Stats, EntityModel, CombatEngine } = window.Game;
-    const displaced = EntityModel.displacedBy(character, incoming, slotKey);
-    const target = EntityModel.handFor(incoming, slotKey);
+    const { EntityModel } = window.Game;
     const after = Object.assign({}, character, { equipment: EntityModel.equipmentAfter(character, incoming, slotKey) });
+    return compareStates(character, after, incoming, EntityModel.handFor(incoming, slotKey), EntityModel.displacedBy(character, incoming, slotKey));
+  }
+
+  /**
+   * The same comparison for the weapon or shield of quick slot `slotQuick` taken in `hand` (the Equip screen): what the hands give up goes to a quick slot,
+   * not to the backpack (EntityModel.equipmentAfterSwap), so its weight stays among what is worn.
+   */
+  function compareSwap(character, slotQuick, hand) {
+    const plan = window.Game.EntityModel.equipmentAfterSwap(character, slotQuick, hand);
+    const after = Object.assign({}, character, { equipment: plan.equipment });
+    return compareStates(character, after, character.equipment[slotQuick], plan.target, plan.displaced);
+  }
+
+  /** The rows of a comparison: `character` as it is and `after` (a copy with the new equipment), `incoming` going in `target`, `displaced` what comes out. */
+  function compareStates(character, after, incoming, target, displaced) {
+    const { Stats, EntityModel, CombatEngine } = window.Game;
     const newItem = after.equipment[target];
     // The attack of an item: the weapon itself, or what a shield strikes with.
     const attackOf = (item) => (!item ? null : item.damageDice ? item : EntityModel.shieldAsWeapon(item));
@@ -148,5 +162,5 @@ window.Game = window.Game || {};
     return rows;
   }
 
-  window.Game.ItemCompare = { compareItems, compareEquip, effects, statRows };
+  window.Game.ItemCompare = { compareItems, compareEquip, compareSwap, effects, statRows };
 })();

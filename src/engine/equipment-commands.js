@@ -172,27 +172,18 @@ window.Game = window.Game || {};
       return { ok: false };
     }
 
-    const target = EntityModel.handFor(item, hand); // (a two-handed weapon in hand1, a shield in hand2, whatever `hand` says)
-    const displaced = EntityModel.leavingSlots(character, item, hand).filter((key) => character.equipment[key]);
-
-    // Room for what comes out: the slot this item leaves, plus the free ones.
-    const room = [slotQuick].concat(EntityModel.emptyQuickSlotKeys(character));
-    if (displaced.length > room.length) {
-      const names = displaced.map((key) => character.equipment[key].name).join(' and ');
-      log(run, `No room to swap: ${names} would need ${displaced.length} quick slots and you have ${room.length}. Free a quick slot first.`, 'info');
+    // A two-handed weapon in hand1, a shield in hand2, whatever `hand` says; what comes out goes to the slot this item leaves, then to the free ones.
+    const plan = EntityModel.equipmentAfterSwap(character, slotQuick, hand);
+    if (!plan.fits) {
+      const room = 1 + EntityModel.emptyQuickSlotKeys(character).length;
+      log(run, `No room to swap: ${plan.displaced.map((out) => out.name).join(' and ')} would need ${plan.displaced.length} quick slots and you have ${room}. Free a quick slot first.`, 'info');
       return { ok: false };
     }
 
-    delete character.equipment[slotQuick];
-    const names = [];
-    displaced.forEach((key, i) => {
-      const out = character.equipment[key];
-      delete character.equipment[key];
-      character.equipment[room[i]] = Object.assign(out, { quantity: 1 });
-      names.push(out.name);
-    });
+    const names = plan.displaced.map((out) => { out.quantity = 1; return out.name; });
     delete item.quantity;
-    character.equipment[target] = item;
+    Object.keys(character.equipment).forEach((key) => { delete character.equipment[key]; }); // (the same object: whoever holds it sees the change)
+    Object.assign(character.equipment, plan.equipment);
     Stats.clampPools(character);
 
     TurnFlow.spendSeconds(run, G().Stats.swapSeconds(run.character));

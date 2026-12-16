@@ -81,10 +81,12 @@ window.Game = window.Game || {};
       label: 'Search', icon: 'GiMagnifyingGlass', seconds: search,
       disabled: run.turnEngine.phase !== 'character' || !window.Game.Queries.canAfford(run, search) || window.Game.Traps.searchRadius(run) === 0, onSelect: () => cb.onSearch(),
     });
-    if (window.Game.Repair.hasRepairKit(run.character)) { // with a kit: the list of what it can mend (design-doc §5), not in combat
-      items.push({ label: 'Repair', icon: 'GiHammerNails', disabled: run.mode === 'combat', onSelect: () => cb.onRepair() });
+    // Repair (with a kit: the list of what it can mend, design-doc §5) and Craft (the recipes it knows, §5 «Alchimia») are never done in a fight:
+    // there they are not offered at all (design-doc §10), rather than dimmed.
+    if (run.mode !== 'combat') {
+      if (window.Game.Repair.hasRepairKit(run.character)) items.push({ label: 'Repair', icon: 'GiHammerNails', onSelect: () => cb.onRepair() });
+      items.push({ label: 'Craft', icon: 'GiCauldron', onSelect: () => cb.onCraft() });
     }
-    items.push({ label: 'Craft', icon: 'GiCauldron', disabled: run.mode === 'combat', onSelect: () => cb.onCraft() }); // the recipes it knows (design-doc §5 «Alchimia»), out of combat
     const breakFree = window.Game.Queries.breakFreeOption(run);
     if (breakFree) {
       items.push({ label: breakFree.label, icon: breakFree.icon, seconds: breakFree.seconds, disabled: breakFree.disabled, onSelect: () => cb.onBreakFree() });

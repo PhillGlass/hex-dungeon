@@ -439,8 +439,12 @@ window.Game.ItemsData = {
     ghoul_claw: { id: 'ghoul_claw', value: 8, essences: { toxic: 1, vital: 1 }, name: 'Ghoul Claw', category: 'ingredient', icon: 'GiClawSlashes', slot: null, weightKg: 0, stackable: true, description: 'A black claw that still numbs the fingers.' },
     ectoplasm: { id: 'ectoplasm', value: 8, essences: { arcane: 2 }, name: 'Ectoplasm', category: 'ingredient', icon: 'GiGhost', slot: null, weightKg: 0, stackable: true, description: 'A cold, faintly glowing slime left by a specter.' },
     orc_tusk: { id: 'orc_tusk', value: 8, essences: { fiery: 1, sturdy: 1 }, name: 'Orc Tusk', category: 'ingredient', icon: 'GiBoarTusks', slot: null, weightKg: 0, stackable: true, description: 'A yellowed tusk, as long as a finger and as hard as stone.' },
-    acid_gel: { id: 'acid_gel', value: 4, essences: { toxic: 1 }, name: 'Acid Gel', category: 'ingredient', icon: 'GiAcidBlob', slot: null, weightKg: 0, stackable: true, description: 'A quivering lump of a slime, still faintly hissing.' },
-    warg_pelt: { id: 'warg_pelt', value: 4, essences: { swift: 1 }, name: 'Warg Pelt', category: 'ingredient', icon: 'GiWolfHead', slot: null, weightKg: 0, stackable: true, description: 'A coarse grey pelt that still smells of the hunt.' },
+    acid_gel: { id: 'acid_gel', value: 8, essences: { toxic: 1, binding: 1 }, name: 'Acid Gel', category: 'ingredient', icon: 'GiAcidBlob', slot: null, weightKg: 0, stackable: true, description: 'A quivering lump of a slime, still faintly hissing.' },
+    warg_pelt: { id: 'warg_pelt', value: 8, essences: { swift: 1, vital: 1 }, name: 'Warg Pelt', category: 'ingredient', icon: 'GiWolfHead', slot: null, weightKg: 0, stackable: true, description: 'A coarse grey pelt that still smells of the hunt.' },
+    // The ingredients of the places (design-doc §5 «Alchimia», §16): no creature carries them; the remains and the supply crates of their region hold them
+    // (regions-data.js `ingredients`). The Glowing Mushroom, above, is the one of the Fungal Caverns.
+    marsh_root: { id: 'marsh_root', value: 8, essences: { vital: 1, binding: 1 }, name: 'Marsh Root', category: 'ingredient', icon: 'GiPlantRoots', slot: null, weightKg: 0, stackable: true, description: 'A pale, knotted root pulled from the mud, tough as cord.' },
+    grave_moss: { id: 'grave_moss', value: 8, essences: { vital: 1, arcane: 1 }, name: 'Grave Moss', category: 'ingredient', icon: 'GiGraveFlowers', slot: null, weightKg: 0, stackable: true, description: 'A soft green moss that grows only on old tombs.' },
     ogre_hide: { id: 'ogre_hide', value: 8, essences: { sturdy: 2 }, name: 'Ogre Hide', category: 'ingredient', icon: 'GiAnimalHide', slot: null, weightKg: 0, stackable: true, description: 'A slab of hide thick as a shield.' },
     crab_shell: {
       id: 'crab_shell', value: 4, essences: { sturdy: 1 }, name: 'Crab Shell', category: 'ingredient', icon: 'GiCrabClaw', slot: null, weightKg: 0, stackable: true,

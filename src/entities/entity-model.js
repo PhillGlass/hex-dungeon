@@ -420,6 +420,24 @@ window.Game = window.Game || {};
     return equipment;
   }
 
+  /**
+   * The equipment after taking the weapon or shield of quick slot `slotQuick` in `hand` (equipment-commands.js `swapFromQuickSlot`, and the comparison of the
+   * Equip screen): what the hands give up goes to the quick slot the item leaves, then to the free ones. Touches nothing of `entity`.
+   * @returns {{equipment: object, target: string, displaced: Array, fits: boolean}} `fits`: false when what comes out needs more quick slots than there are
+   */
+  function equipmentAfterSwap(entity, slotQuick, hand) {
+    const item = entity.equipment[slotQuick];
+    const target = handFor(item, hand);
+    const leaving = leavingSlots(entity, item, hand).filter((key) => entity.equipment[key]);
+    const room = [slotQuick].concat(emptyQuickSlotKeys(entity));
+    const equipment = Object.assign({}, entity.equipment);
+    delete equipment[slotQuick];
+    const displaced = leaving.map((key) => equipment[key]);
+    leaving.forEach((key, i) => { delete equipment[key]; if (room[i]) equipment[room[i]] = displaced[i]; });
+    equipment[target] = item;
+    return { equipment, target, displaced, fits: leaving.length <= room.length };
+  }
+
   function equipItemFromInventory(entity, itemId, slotKey, part, quantity) {
     const itemData = lookupItem(itemId);
     if (!itemData) return null;
@@ -648,7 +666,7 @@ window.Game = window.Game || {};
     removeFromStacks,
     addToInventory,
     removeFromInventory,
-    equipItemFromInventory, isShield, handFor, equipSlotKeysFor, leavingSlots, displacedBy, equipmentAfter, normalizeHands,
+    equipItemFromInventory, isShield, handFor, equipSlotKeysFor, leavingSlots, displacedBy, equipmentAfter, equipmentAfterSwap, normalizeHands,
     unequipToInventory,
     addToQuickSlot,
     autoQuickSlotKey,

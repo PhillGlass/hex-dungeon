@@ -114,15 +114,19 @@ window.Game = window.Game || {};
    * EntityModel's bonus drawn by `rollFine`), or a rare one of the category (of good make when there is none; a rare one when only rare ones are
    * left). Null when nothing is left.
    */
-  function rollRemainsItem(rng, grade, excluded) {
+  function rollRemainsItem(rng, grade, excluded, opts) {
     const { Rng, EntityModel } = window.Game;
     const table = window.Game.RemainsTable;
+    const o = opts || {};
     const free = (e) => !(excluded || []).includes(e.itemId);
-    const of = (category, rarity) => entriesAt(grade, (e, d) => free(e) && lootCategory(d) === category && (!rarity || (d.rarity || 'common') === rarity));
-    const categories = Object.keys(table.categories).filter((c) => of(c).length > 0);
+    const of = (category, rarity) => (category === 'ingredient' ? ingredientEntries(o.ingredients).filter(free)
+      : entriesAt(grade, (e, d) => free(e) && lootCategory(d) === category && (!rarity || (d.rarity || 'common') === rarity)));
+    const categories = Object.keys(table.categories).filter((c) => (!o.categories || o.categories.includes(c)) && of(c).length > 0); // (`o.categories`: only these)
     if (categories.length === 0) return null;
     const category = Rng.weighted(rng, categories, (c) => table.categories[c]);
-    if (category === 'consumable' || category === 'accessory') return found(rng, Rng.weighted(rng, of(category), (e) => e.weight)); // (as it is)
+    if (category === 'ingredient') return EntityModel.newStack(Rng.weighted(rng, of(category), (e) => e.weight).itemId, Rng.randInt(rng, table.ingredientQuantity.min, table.ingredientQuantity.max));
+    if (category === 'consumable') return found(rng, Rng.weighted(rng, of(category), (e) => e.weight * droughtFactor(o.drought, e.itemId))); // (what has been missing weighs more)
+    if (category === 'accessory') return found(rng, Rng.weighted(rng, of(category), (e) => e.weight)); // (as it is)
     if (category === 'wand') return foundWand(rng, Rng.weighted(rng, of(category), (e) => e.weight), grade, false); // (left by someone: 1 to 6 charges)
     const commons = of(category, 'common');
     const rares = of(category, 'rare');
@@ -134,11 +138,14 @@ window.Game = window.Game || {};
     return found(rng, entry, quality === 'fine' ? rollFine(rng, entry.itemId) : null);
   }
 
-  /** `count` DIFFERENT items for a remains (rollRemainsItem; fewer if the table runs out at that grade). */
-  function rollRemainsItems(rng, grade, count) {
+  /**
+   * `count` DIFFERENT items for a remains (rollRemainsItem; fewer if the table runs out at that grade). `opts`: `ingredients`, those of the region
+   * ({ itemId: weight }, regions-data.js); `drought`, the floors without each kind of provision (run.drought, droughtFactor).
+   */
+  function rollRemainsItems(rng, grade, count, opts) {
     const picked = [];
     while (picked.length < count) {
-      const item = rollRemainsItem(rng, grade, picked.map((p) => p.itemId));
+      const item = rollRemainsItem(rng, grade, picked.map((p) => p.itemId), opts);
       if (!item) break;
       picked.push(item);
     }
@@ -176,6 +183,65 @@ window.Game = window.Game || {};
       if (same) same.quantity += 1; else items.push(window.Game.EntityModel.newStack(entry.itemId, 1));
     }
     return { gold: Rng.randInt(rng, c.gold.min, c.gold.max) * grade, items };
+  }
+
+  /** The ingredients of a region as entries of a table ({ itemId, weight }); none for a region that lists none. */
+  function ingredientEntries(ingredients) {
+    return Object.keys(ingredients || {}).filter((id) => window.Game.EntityModel.lookupItem(id)).map((itemId) => ({ itemId, weight: ingredients[itemId] }));
+  }
+
+  /** The kind of provision an item is for the compensation (Rules.loot.drought.kinds: 'healing', 'repair'), or null. */
+  function droughtKind(itemId) {
+    const kinds = window.Game.Rules.loot.drought.kinds;
+    return Object.keys(kinds).find((k) => kinds[k].includes(itemId)) || null;
+  }
+
+  /** How much more an item weighs after `drought[kind]` floors without its kind (design-doc §16 «Compensazione»): 1 + step × floors. */
+  function droughtFactor(drought, itemId) {
+    const kind = droughtKind(itemId);
+    return kind && drought ? 1 + window.Game.Rules.loot.drought.step * (drought[kind] || 0) : 1;
+  }
+
+  /** A new floor of dungeon: one floor more without each kind of provision (run.drought, kept with the run). */
+  function advanceDrought(run) {
+    if (!run.drought) run.drought = {};
+    Object.keys(window.Game.Rules.loot.drought.kinds).forEach((k) => { run.drought[k] = (run.drought[k] || 0) + 1; });
+  }
+
+  /** Some loot came up (`items`, stacks): a kind of provision among them is no longer missing. */
+  function noteFound(run, items) {
+    (items || []).forEach((s) => { const kind = droughtKind(s.itemId); if (kind && run.drought) run.drought[kind] = 0; });
+  }
+
+  /**
+   * What a SUPPLY CRATE holds (design-doc §16, data/loot-table-data.js SupplyTable): `draws` provisions by weight — the items of the table at grade
+   * `grade` (a tiered potion never above it), each weighing more after floors without its kind (`opts.drought`), or the ingredients of the region
+   * (`opts.ingredients`); two of a kind make one stack — then, with `equipmentChance`, one common weapon or protection as in the remains (worn,
+   * sometimes of good make). No gold. Returns { gold: 0, items }.
+   */
+  function rollCrate(rng, grade, opts) {
+    const { Rng, EntityModel } = window.Game;
+    const table = window.Game.SupplyTable;
+    const o = opts || {};
+    const items = (table.items || []).map((e) => {
+      const data = EntityModel.lookupItem(e.itemId);
+      const factor = data ? tierFactor(data.tier, grade, true) : 0;
+      return factor > 0 ? Object.assign({}, e, { weight: e.weight * factor * droughtFactor(o.drought, e.itemId) }) : null;
+    }).filter(Boolean);
+    const ingredients = ingredientEntries(o.ingredients);
+    const choices = items.concat(ingredients.length ? [{ ingredients: true, weight: table.ingredients }] : []);
+    const out = [];
+    const add = (stack) => EntityModel.addToStacks(out, stack.itemId, stack.quantity, stack);
+    for (let i = 0; i < table.draws && choices.length > 0; i++) {
+      const pick = Rng.weighted(rng, choices, (e) => e.weight);
+      if (pick.ingredients) add(EntityModel.newStack(Rng.weighted(rng, ingredients, (e) => e.weight).itemId, Rng.randInt(rng, table.ingredientQuantity.min, table.ingredientQuantity.max)));
+      else add(found(rng, pick));
+    }
+    if (Rng.chance(rng, table.equipmentChance)) {
+      const gear = rollRemainsItem(rng, grade, [], { categories: ['weapon', 'protection'] });
+      if (gear) add(gear);
+    }
+    return { gold: 0, items: out };
   }
 
   /**
@@ -220,5 +286,5 @@ window.Game = window.Game || {};
 
   window.Game.LootEngine = { tierFactor, wandTier, foundWand, lootCategory, entriesAt,
     rollFine,
-    dropOnCell, generateLoot, isEmpty, rollRemainsItem, rollRemainsItems, rollChest, mergeInto };
+    dropOnCell, generateLoot, isEmpty, rollRemainsItem, rollRemainsItems, rollChest, rollCrate, mergeInto, advanceDrought, noteFound, droughtFactor };
 })();

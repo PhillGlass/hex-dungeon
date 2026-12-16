@@ -130,8 +130,14 @@ window.Game = window.Game || {};
     if (companion) G().Companion.placeNear(run, companion, character.col, character.row);
     if (!town) G().Prison.giveKey(run, spawns); // on the prison's floor, one of its enemies carries the key
     if (!town) {
-      LevelGenerator.remainsLoot(run.level, run.rng, depth).forEach((remains) => {
-        G().LootEngine.mergeInto(run, HexGrid.key(remains.col, remains.row), { gold: remains.gold, items: remains.items });
+      // the remains and the supply crate (design-doc §16), with one floor more without what has not come up (the compensation, run.drought)
+      G().LootEngine.advanceDrought(run);
+      const heaps = LevelGenerator.remainsLoot(run.level, run.rng, depth, run.drought);
+      const crate = LevelGenerator.crateLoot(run.level, run.rng, depth, run.drought);
+      if (crate) heaps.push(crate);
+      heaps.forEach((heap) => {
+        G().LootEngine.mergeInto(run, HexGrid.key(heap.col, heap.row), { gold: heap.gold, items: heap.items });
+        G().LootEngine.noteFound(run, heap.items);
       });
     } else openTownShops(run, depth);
     run.turnEngine = TurnEngine.createTurnEngine();
@@ -256,7 +262,8 @@ window.Game = window.Game || {};
     if (run.status === 'playing') return { ok: false };
     const { Events, Stats, StatusEngine, Rules, EntityModel } = G();
     const character = run.character;
-    character.inventory = character.inventory.filter((s) => (EntityModel.lookupItem(s.itemId) || {}).category === 'quest'); // the quest items stay (the prison's key)
+    // the quest items stay (the prison's key), and the ingredients (design-doc §11: they weigh nothing and gather over many lives for the alchemy)
+    character.inventory = character.inventory.filter((s) => ['quest', 'ingredient'].includes((EntityModel.lookupItem(s.itemId) || {}).category));
     character.gold = Math.floor((character.gold || 0) * Rules.respawnGoldKept);
     character.alive = true;
     mendForNewLife(character);

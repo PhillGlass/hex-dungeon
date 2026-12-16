@@ -385,6 +385,18 @@ window.Game.ItemsData = {
       coating: { abilityId: 'lacerate', hits: 5 },
       description: 'A gritty paste of ground shards: the next blows that land open bleeding wounds.',
     },
+    // The TOMES (design-doc §5 «Libri»): read once (from the backpack, out of combat) and gone, for good: +1 to an attribute, or +1 skill point.
+    // Never in the loot table nor in a shop today: only, very rarely, in the chest of a secret area (Rules.generation.chest.tomeChance).
+    tome_of_strength: { id: 'tome_of_strength', value: 600, name: 'Tome of Strength', category: 'consumable', tome: true, useLabel: 'Read', icon: 'GiBookCover', iconColor: '#C76666', slot: null,
+      description: 'A heavy book of exercises and secrets. Read to the end, it leaves you stronger in body or mind, for good.', abilities: [{ abilityId: 'read_tome_strength', trigger: 'use' }], weightKg: 1, stackable: true },
+    tome_of_agility: { id: 'tome_of_agility', value: 600, name: 'Tome of Agility', category: 'consumable', tome: true, useLabel: 'Read', icon: 'GiBookCover', iconColor: '#D7AE42', slot: null,
+      description: 'A heavy book of exercises and secrets. Read to the end, it leaves you stronger in body or mind, for good.', abilities: [{ abilityId: 'read_tome_agility', trigger: 'use' }], weightKg: 1, stackable: true },
+    tome_of_constitution: { id: 'tome_of_constitution', value: 600, name: 'Tome of Constitution', category: 'consumable', tome: true, useLabel: 'Read', icon: 'GiBookCover', iconColor: '#6CC78D', slot: null,
+      description: 'A heavy book of exercises and secrets. Read to the end, it leaves you stronger in body or mind, for good.', abilities: [{ abilityId: 'read_tome_constitution', trigger: 'use' }], weightKg: 1, stackable: true },
+    tome_of_intelligence: { id: 'tome_of_intelligence', value: 600, name: 'Tome of Intelligence', category: 'consumable', tome: true, useLabel: 'Read', icon: 'GiBookCover', iconColor: '#A698CE', slot: null,
+      description: 'A heavy book of exercises and secrets. Read to the end, it leaves you stronger in body or mind, for good.', abilities: [{ abilityId: 'read_tome_intelligence', trigger: 'use' }], weightKg: 1, stackable: true },
+    tome_of_skill: { id: 'tome_of_skill', value: 800, name: 'Tome of Insight', category: 'consumable', tome: true, useLabel: 'Read', icon: 'GiBookAura', iconColor: '#DED2B8', slot: null,
+      description: 'Pages that glow faintly as you turn them: what they teach is a skill you can learn.', abilities: [{ abilityId: 'read_tome_skill', trigger: 'use' }], weightKg: 1, stackable: true },
   },
 
   ingredients: {
@@ -456,107 +468,107 @@ window.Game.ItemsData = {
   // bonuses while worn (an item that casts is a wand, an effect of its own is an epic's). All rare, none of good make; they do not wear.
   magicItems: {
     ring_of_strength: {
-      id: 'ring_of_strength', value: 60, name: 'Ring of Strength', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
+      id: 'ring_of_strength', value: 180, name: 'Ring of Strength', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
       bonuses: { strength: 1 },
       description: 'A plain band that lends its wearer a little more strength.',
     },
     ring_of_agility: {
-      id: 'ring_of_agility', value: 60, name: 'Ring of Agility', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
+      id: 'ring_of_agility', value: 180, name: 'Ring of Agility', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
       bonuses: { agility: 1 },
       description: 'A plain band that lends its wearer a little more agility.',
     },
     ring_of_constitution: {
-      id: 'ring_of_constitution', value: 60, name: 'Ring of Constitution', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
+      id: 'ring_of_constitution', value: 180, name: 'Ring of Constitution', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
       bonuses: { constitution: 1 },
       description: 'A plain band that lends its wearer a little more constitution.',
     },
     ring_of_intelligence: {
-      id: 'ring_of_intelligence', value: 60, name: 'Ring of Intelligence', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
+      id: 'ring_of_intelligence', value: 180, name: 'Ring of Intelligence', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 1, weightKg: 0.05,
       bonuses: { intelligence: 1 },
       description: 'A plain band that lends its wearer a little more intelligence.',
     },
     greater_ring_of_strength: {
-      id: 'greater_ring_of_strength', value: 140, name: 'Greater Ring of Strength', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
+      id: 'greater_ring_of_strength', value: 400, name: 'Greater Ring of Strength', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
       bonuses: { strength: 2 },
       description: 'A finer band that lends its wearer much more strength.',
     },
     greater_ring_of_agility: {
-      id: 'greater_ring_of_agility', value: 140, name: 'Greater Ring of Agility', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
+      id: 'greater_ring_of_agility', value: 400, name: 'Greater Ring of Agility', category: 'magic', icon: 'GiRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
       bonuses: { agility: 2 },
       description: 'A finer band that lends its wearer much more agility.',
     },
     greater_ring_of_constitution: {
-      id: 'greater_ring_of_constitution', value: 140, name: 'Greater Ring of Constitution', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
+      id: 'greater_ring_of_constitution', value: 400, name: 'Greater Ring of Constitution', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
       bonuses: { constitution: 2 },
       description: 'A finer band that lends its wearer much more constitution.',
     },
     greater_ring_of_intelligence: {
-      id: 'greater_ring_of_intelligence', value: 140, name: 'Greater Ring of Intelligence', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
+      id: 'greater_ring_of_intelligence', value: 400, name: 'Greater Ring of Intelligence', category: 'magic', icon: 'GiDiamondRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
       bonuses: { intelligence: 2 },
       description: 'A finer band that lends its wearer much more intelligence.',
     },
     ring_of_protection: {
-      id: 'ring_of_protection', value: 150, name: 'Ring of Protection', category: 'magic', icon: 'GiGlobeRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
+      id: 'ring_of_protection', value: 400, name: 'Ring of Protection', category: 'magic', icon: 'GiGlobeRing', slot: 'ring', rarity: 'rare', tier: 2, weightKg: 0.05,
       bonuses: { absorb: 1 },
       description: 'A ring that turns a little of every blow aside.',
     },
     amulet_of_life: {
-      id: 'amulet_of_life', value: 60, name: 'Amulet of Life', category: 'magic', icon: 'GiGemPendant', slot: 'necklace', rarity: 'rare', tier: 1, weightKg: 0.1,
+      id: 'amulet_of_life', value: 150, name: 'Amulet of Life', category: 'magic', icon: 'GiGemPendant', slot: 'necklace', rarity: 'rare', tier: 1, weightKg: 0.1,
       bonuses: { maxHp: 5 },
       description: 'A warm red stone that keeps a little more life in its wearer.',
     },
     arcane_amulet: {
-      id: 'arcane_amulet', value: 70, name: 'Arcane Amulet', category: 'magic', icon: 'GiNecklace', slot: 'necklace', rarity: 'rare', tier: 1, weightKg: 0.1,
+      id: 'arcane_amulet', value: 160, name: 'Arcane Amulet', category: 'magic', icon: 'GiNecklace', slot: 'necklace', rarity: 'rare', tier: 1, weightKg: 0.1,
       bonuses: { maxMana: 4, manaRegen: 0.25 },
       description: 'A pendant humming with power: more Mana, and it comes back faster in a fight.',
     },
     greater_amulet_of_life: {
-      id: 'greater_amulet_of_life', value: 140, name: 'Greater Amulet of Life', category: 'magic', icon: 'GiGemPendant', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
+      id: 'greater_amulet_of_life', value: 350, name: 'Greater Amulet of Life', category: 'magic', icon: 'GiGemPendant', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
       bonuses: { maxHp: 10 },
       description: 'A deep red stone that keeps much more life in its wearer.',
     },
     greater_arcane_amulet: {
-      id: 'greater_arcane_amulet', value: 160, name: 'Greater Arcane Amulet', category: 'magic', icon: 'GiNecklace', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
+      id: 'greater_arcane_amulet', value: 380, name: 'Greater Arcane Amulet', category: 'magic', icon: 'GiNecklace', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
       bonuses: { maxMana: 8, manaRegen: 0.5 },
       description: 'A pendant thrumming with power: much more Mana, and it comes back faster in a fight.',
     },
     amulet_of_warding: {
-      id: 'amulet_of_warding', value: 120, name: 'Amulet of Warding', category: 'magic', icon: 'GiEmeraldNecklace', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
+      id: 'amulet_of_warding', value: 250, name: 'Amulet of Warding', category: 'magic', icon: 'GiEmeraldNecklace', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
       bonuses: { resist: { fire: 0.1, cold: 0.1, lightning: 0.1, acid: 0.1 } },
       description: 'A green charm against the elements: fire, cold, lightning and acid hurt a little less.',
     },
     amulet_of_focus: {
-      id: 'amulet_of_focus', value: 120, name: 'Amulet of Focus', category: 'magic', icon: 'GiPrayerBeads', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
+      id: 'amulet_of_focus', value: 250, name: 'Amulet of Focus', category: 'magic', icon: 'GiPrayerBeads', slot: 'necklace', rarity: 'rare', tier: 2, weightKg: 0.1,
       bonuses: { concentrationHold: 0.15 },
       description: 'Beads to count when the blows come: a concentration is harder to break.',
     },
     leather_boots: {
-      id: 'leather_boots', value: 40, name: 'Leather Boots', category: 'magic', icon: 'GiBoots', slot: 'boots', rarity: 'rare', tier: 1, weightKg: 1,
+      id: 'leather_boots', value: 80, name: 'Leather Boots', category: 'magic', icon: 'GiBoots', slot: 'boots', rarity: 'rare', tier: 1, weightKg: 1,
       bonuses: { stepMult: 0.95 },
       description: 'Sturdy boots that make every step a little quicker.',
     },
     elven_boots: {
-      id: 'elven_boots', value: 130, name: 'Elven Boots', category: 'magic', icon: 'GiWalkingBoot', slot: 'boots', rarity: 'rare', tier: 2, weightKg: 0.5,
+      id: 'elven_boots', value: 330, name: 'Elven Boots', category: 'magic', icon: 'GiWalkingBoot', slot: 'boots', rarity: 'rare', tier: 2, weightKg: 0.5,
       bonuses: { agility: 1, stepMult: 0.9 },
       description: 'Soft boots of elven make: lighter on the feet, quicker in every step.',
     },
     boots_of_evasion: {
-      id: 'boots_of_evasion', value: 120, name: 'Boots of Evasion', category: 'magic', icon: 'GiSonicShoes', slot: 'boots', rarity: 'rare', tier: 2, weightKg: 0.5,
+      id: 'boots_of_evasion', value: 300, name: 'Boots of Evasion', category: 'magic', icon: 'GiSonicShoes', slot: 'boots', rarity: 'rare', tier: 2, weightKg: 0.5,
       bonuses: { dodge: 0.05 },
       description: 'Boots that always seem to know where the next blow will fall.',
     },
     leather_belt: {
-      id: 'leather_belt', value: 35, name: 'Leather Belt', category: 'magic', icon: 'GiBelt', slot: 'belt', rarity: 'rare', tier: 1, weightKg: 0.3,
+      id: 'leather_belt', value: 70, name: 'Leather Belt', category: 'magic', icon: 'GiBelt', slot: 'belt', rarity: 'rare', tier: 1, weightKg: 0.3,
       bonuses: { carry: 5 },
       description: 'A wide belt with loops and pouches: you carry more without feeling it.',
     },
     wanderers_belt: {
-      id: 'wanderers_belt', value: 110, name: 'Wanderer\'s Belt', category: 'magic', icon: 'GiBeltBuckles', slot: 'belt', rarity: 'rare', tier: 2, weightKg: 0.3,
+      id: 'wanderers_belt', value: 220, name: 'Wanderer\'s Belt', category: 'magic', icon: 'GiBeltBuckles', slot: 'belt', rarity: 'rare', tier: 2, weightKg: 0.3,
       bonuses: { carry: 10, stepMult: 0.95 },
       description: 'The belt of someone who walked far: much more to carry, and a lighter step.',
     },
     girdle_of_endurance: {
-      id: 'girdle_of_endurance', value: 110, name: 'Girdle of Endurance', category: 'magic', icon: 'GiBeltArmor', slot: 'belt', rarity: 'rare', tier: 2, weightKg: 0.4,
+      id: 'girdle_of_endurance', value: 220, name: 'Girdle of Endurance', category: 'magic', icon: 'GiBeltArmor', slot: 'belt', rarity: 'rare', tier: 2, weightKg: 0.4,
       bonuses: { resist: { poison: 0.2, disease: 0.2 } },
       description: 'A thick girdle that hardens the body against poison and disease.',
     },

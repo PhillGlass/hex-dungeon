@@ -56,7 +56,7 @@ window.Game = window.Game || {};
   add('dash', 'Dash', 'agility', { mana: 2, seconds: 1, cooldown: 3, target: 'cell', range: 3, needsLoS: true, icon: 'GiSprint', description: 'Move in an instant to a free cell, ignoring the terrain on the way.' });
   add('swift_strike', 'Swift Strike', 'agility', { mana: 2, seconds: 'weapon-1', cooldown: 2, target: 'enemy', range: 'weapon', needsLoS: true, requires: 'lightMelee', icon: 'GiQuickSlash', description: 'A quick strike with your light Hand 1 weapon (weapon damage + {bonus}). May make the target bleed for {turns:bleeding} turns: {status:bleeding} damage each turn ({test:bleeding}).' });
   add('cat_reflexes', 'Cat Reflexes', 'agility', { mana: 3, seconds: 1, cooldown: 4, concentration: true, target: 'self', icon: 'GiCat', description: 'While you concentrate, you dodge {status:cat_reflexes} more often, and your dodge can go {status2:cat_reflexes} past its usual limit.' });
-  add('thrown_dagger', 'Thrown Dagger', 'agility', { mana: 2, seconds: 2, cooldown: 1, target: 'enemy', range: 4, needsLoS: true, icon: 'GiThrownDaggers', description: 'Throw a knife for {amount} piercing damage. May cripple the target for {turns:crippled} turn: every step takes {status:crippled} longer and it dodges {status2:crippled} less ({test:crippled}).' });
+  add('thrown_dagger', 'Thrown Dagger', 'agility', { mana: 2, seconds: 2, cooldown: 1, target: 'enemy', range: 4, needsLoS: true, icon: 'GiThrownDaggers', description: 'Throw a knife for {amount} piercing damage. May cripple the target for {turns:crippled} turns: every step takes {status:crippled} longer and it dodges {status2:crippled} less ({test:crippled}).' });
   passive('dual_wielding', 'Dual Wielding', 'agility', [{ bonuses: { offhandSeconds: -2 }, when: 'twoLight' }], 'GiCrossedSwords', 'Passive: with a light weapon in each hand, an attack with Hand 2 right after one with Hand 1 takes {passive} s, never under 1 s.');
   add('twin_strike', 'Twin Strike', 'agility', { mana: 4, seconds: 'both-1', cooldown: 3, target: 'enemy', range: 'weapon', needsLoS: true, requires: 'twoLight', icon: 'GiDaggers', description: 'Strike with both light weapons in a single blow, absorbed once (both weapons\' damage + {bonus}). May leave the target exposed for {turns:exposed} turns: {status:exposed} less absorption ({test:exposed}).' });
   passive('evasion', 'Evasion', 'agility', [{ bonuses: { dodge: 0.05 }, when: 'noHeavyArmor' }], 'GiDodging', 'Passive: you dodge {passive} more often, unless you wear heavy armor.');
@@ -113,6 +113,10 @@ window.Game = window.Game || {};
   carried('ignite', 'Ignite', 'constitution', { mana: 0, seconds: 0, cooldown: 0, target: 'enemy', icon: 'GiFireflake', description: 'Sets ablaze for {turns:burning} turns: {status:burning} fire damage each turn.' });
   carried('lacerate', 'Lacerate', 'constitution', { mana: 0, seconds: 0, cooldown: 0, target: 'enemy', icon: 'GiBloodySword', description: 'Opens a wound that bleeds for {turns:bleeding} turns: {status:bleeding} damage each turn.' });
   carried('infect', 'Infection', 'constitution', { mana: 0, seconds: 0, cooldown: 0, target: 'enemy', icon: 'GiPoisonBottle', description: 'Diseases until cured: {status:disease} Strength and {status2:disease} Constitution.' });
+  // The tomes (items-data.js `tome`): what reading one does, for good; one turn of reading.
+  ['strength', 'agility', 'constitution', 'intelligence'].forEach((attr) => carried('read_tome_' + attr, 'Read', attr, { mana: 0, seconds: 6, cooldown: 0, target: 'self', icon: 'GiBookCover',
+    description: `${attr[0].toUpperCase() + attr.slice(1)} +1, for good.` }));
+  carried('read_tome_skill', 'Read', 'intelligence', { mana: 0, seconds: 6, cooldown: 0, target: 'self', icon: 'GiBookAura', description: '+1 skill point, to spend in the tree.' });
   carried('drink_healing', 'Healing Draught', 'constitution', { mana: 0, seconds: 2, cooldown: 0, target: 'self', icon: 'GiHealthPotion', description: 'Restores {amount} HP.' });
   // The potions (design-doc §5): 2 s; a potion that puts on a status gives its base (a potion has no attribute of its own: `atBase`), for 3 turns.
   const potion = (id, name, icon, description) => carried(id, name, 'constitution', { mana: 0, seconds: 2, cooldown: 0, target: 'self', icon, description });
@@ -173,7 +177,7 @@ window.Game = window.Game || {};
   fx('dash', [{ type: 'teleport' }]);
   fx('swift_strike', [wa({ bonus: { base: 1, coeff: 0.5 } }), st('bleeding', 2)]);
   fx('cat_reflexes', [st('cat_reflexes', -1, { self: true })]);
-  fx('thrown_dagger', [dmg(1, 6, 'piercing'), st('crippled', 1)]);
+  fx('thrown_dagger', [dmg(1, 6, 'piercing'), st('crippled', 2)]);
   fx('twin_strike', [{ type: 'dual_attack', bonus: { base: 0, coeff: 0.25 } }, st('exposed', 2)]);
   fx('aimed_shot', [wa({ ignoreAbsorb: true, bonus: { base: 0, coeff: 0.5 } }), st('crippled', 2)]);
   fx('blade_dance', [wa({ bonus: { base: 0, coeff: 0.5 } }), st('bleeding', 3)]);
@@ -217,6 +221,8 @@ window.Game = window.Game || {};
   fx('envenom', [st('poison', 3, { chance: 1 })]);
   fx('ignite', [st('burning', 2, { chance: 1 })]); // (an unguent: Fire Oil)
   fx('lacerate', [st('bleeding', 3, { chance: 1 })]); // (an unguent: Serrated Paste)
+  ['strength', 'agility', 'constitution', 'intelligence'].forEach((attr) => fx('read_tome_' + attr, [{ type: 'raise_attribute', attribute: attr, amount: 1 }]));
+  fx('read_tome_skill', [{ type: 'gain_points', skill: 1 }]);
   fx('drink_healing', [{ type: 'heal', bonus: { base: 10 }, fixed: true }]);
   fx('drink_greater_healing', [{ type: 'heal', bonus: { base: 20 }, fixed: true }]);
   fx('drink_mana', [{ type: 'restore_mana', bonus: { base: 10 }, fixed: true }]);

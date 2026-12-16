@@ -138,8 +138,9 @@ window.Game = window.Game || {};
     });
     bundle.items = bundle.items.filter((s) => s.quantity > 0);
 
-    if (outOfTime) log(run, 'You take what you have time for and leave the rest.', 'loot');
-    else if (leftSomethingBehind) log(run, 'You take what you can carry and leave the rest behind.', 'loot');
+    // what is left behind is said in the log and over the character too (as a failed test or a broken hold is)
+    if (outOfTime) { log(run, 'You take what you have time for and leave the rest.', 'loot'); G().Events.say(run, run.character, 'outOfTime'); }
+    else if (leftSomethingBehind) { log(run, 'You take what you can carry and leave the rest behind.', 'loot'); G().Events.say(run, run.character, 'tooHeavy'); }
     else log(run, 'You take everything.', 'loot');
     pruneLootIfEmpty(run, cellKey, bundle);
     G().TurnFlow.endTurnIfSpent(run);

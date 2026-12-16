@@ -184,7 +184,8 @@ window.Game.Rules = {
     prisonRoom: { height: { min: 5, max: 7 }, sideWallChance: 0.3, prisonerLastRows: 3 }, // the prison (roadmap Fase 12): as the merchant's room, no fountain
     // the mini town (design-doc §2): its free rows between the entrance and the stairs, a few walls, its people (data/objects-data.js) and a fountain
     town: { rows: { min: 9, max: 11 }, walls: { min: 2, max: 4 }, people: ['armourer', 'alchemist', 'arcanist', 'recruiter', 'stash', 'fountain'], rowsFromStairs: 2 },
-    chest: { rareChance: 0.6, fineCount: 2, twoPotionsChance: 0.25, gold: { min: 25, max: 50 }, lastRows: 4 }, // always 1 potion, 2 at twoPotionsChance; // gold × the grade T; // the chest of a secret area (design-doc §16)
+    chest: { rareChance: 0.6, fineCount: 2, twoPotionsChance: 0.25, tomeChance: 0.05, // tomeChance: a tome as well, any of them (design-doc §16)
+      gold: { min: 25, max: 50 }, lastRows: 4 }, // always 1 potion, 2 at twoPotionsChance; // gold × the grade T; // the chest of a secret area (design-doc §16)
     secretArea: { enemies: { min: 0, max: 2 }, rowsPerEnemy: 3, sideWallChance: 0.3, obstacles: { min: 1, max: 3 }, doorRowsFromEntrance: 8, doorRowsFromExit: 9 },
     floorsPerRegion: 3, // the floors of dungeon of a region, then its mini town (design-doc §2, data/regions-data.js, level/regions.js): one of them has the secret door
     bossDistance: { min: 2, max: 3 }, // cells from the exit
@@ -212,6 +213,7 @@ window.Game.Rules = {
       disarmed: { label: 'Disarmed', color: null }, disarmFailed: { label: 'Failed', color: null },
       secretDoor: { label: 'Secret door!', color: null }, outOfArrows: { label: 'Out of arrows', color: null },
       restored: { label: 'Restored', color: '#4ade80' },
+      tooHeavy: { label: 'Too heavy', color: null }, outOfTime: { label: 'Out of time', color: null }, // Take All left something behind (design-doc §16)
     },
     lootNoticeMs: 5000, // how long the "There is loot here" notice stays if nobody answers it
     cameraPlayerY: 0.5,

@@ -262,7 +262,7 @@ window.Game = window.Game || {};
       if ((data.slot === 'hand' || data.slot === 'quick') && !broken) actions.push({ label: 'Put in quick slot', onClick: () => putInQuickSlot(stack) });
       if (data.repair) actions.push({ label: 'Repair\u2026', onClick: () => openRepair() }); // a repair kit: the list of what it can mend
       else if (data.coating) actions.push({ label: 'Apply', onClick: () => openUnguent({ itemId: stack.itemId, part: partOf(stack) }) }); // an unguent: on a weapon in hand
-      else if (data.category === 'consumable') actions.push({ label: 'Consume', onClick: () => { controller.onConsumeFromInventory(stack.itemId); afterChange(); } });
+      else if (data.category === 'consumable') actions.push({ label: data.useLabel || 'Consume', onClick: () => { controller.onConsumeFromInventory(stack.itemId); afterChange(); } });
       if (repairEntry('backpack', stack)) actions.push({ label: 'Repair', onClick: () => { controller.onRepair('backpack', stack.itemId, partOf(stack)); afterChange(); } });
       if (data.category !== 'quest') actions.push({ label: 'Drop', onClick: () => ask('Drop', Object.assign({ name: EM().itemName(data, stack) }, stack), (q) => { controller.onDropFromInventory(stack.itemId, partOf(stack), q); afterChange(); }) });
     }

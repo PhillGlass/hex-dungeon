@@ -182,6 +182,10 @@ window.Game = window.Game || {};
       const same = items.find((s) => s.itemId === entry.itemId);
       if (same) same.quantity += 1; else items.push(window.Game.EntityModel.newStack(entry.itemId, 1));
     }
+    if (Rng.chance(rng, c.tomeChance)) { // very rarely a tome (design-doc §5 «Libri»): any of them, equally likely
+      const tomes = Object.keys(window.Game.ItemsData.consumables).filter((id) => window.Game.ItemsData.consumables[id].tome);
+      if (tomes.length) items.push(window.Game.EntityModel.newStack(Rng.pick(rng, tomes), 1));
+    }
     return { gold: Rng.randInt(rng, c.gold.min, c.gold.max) * grade, items };
   }
 

@@ -200,6 +200,21 @@ window.Game = window.Game || {};
           CombatEngine.heal(run, who, roll + bonus, ability.name, { text, roll: rollText });
           break;
         }
+        case 'raise_attribute': { // a tome (design-doc §5 «Libri»): the attribute itself grows, for good (it is the hero's, kept with it)
+          const before = Stats.attr(caster, effect.attribute);
+          Stats.growWith(caster, () => Stats.raiseBase(caster, effect.attribute, effect.amount)); // (HP and Mana gain what their maximums gain, as with a point spent)
+          const name = effect.attribute[0].toUpperCase() + effect.attribute.slice(1);
+          Events.log(run, `${name} ${before} \u2192 ${Stats.attr(caster, effect.attribute)}, for good.`, 'good');
+          Events.fx(run, { type: 'float', col: caster.col, row: caster.row, label: `${name} +${effect.amount}`, color: null });
+          break;
+        }
+        case 'gain_points': { // a tome of skill: points to spend in the tree, as a new level gives
+          caster.points = caster.points || { attribute: 0, skill: 0 };
+          caster.points.skill = (caster.points.skill || 0) + effect.skill;
+          Events.log(run, `${caster.name} gains ${effect.skill} skill point${effect.skill === 1 ? '' : 's'}.`, 'good');
+          Events.fx(run, { type: 'float', col: caster.col, row: caster.row, label: `+${effect.skill} skill point`, color: null });
+          break;
+        }
         case 'cleanse':
           (effect.statuses || []).forEach((id) => StatusEngine.remove(run, caster, id, 'is cured'));
           break;

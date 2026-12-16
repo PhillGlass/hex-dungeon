@@ -52,7 +52,7 @@ window.Game.ShopsData = {
     id: 'arcanist', name: 'Arcanist',
     kinds: ['accessory', 'wand'], buys: 'kinds',
     fixed: [],
-    random: { count: { min: 6, max: 8 } },
+    random: { count: { min: 3, max: 4 } }, // few, and dear: each visit is a chance (design-doc §5 «Negozi»)
     condition: 'new',
     services: {},
   },

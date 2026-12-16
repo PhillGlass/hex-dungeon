@@ -225,13 +225,12 @@ header {
   font-weight: 500;
 }
 
-.entity-marker { cursor: pointer; }
 .entity-sprite-image { cursor: pointer; }
 /* An 8-direction sheet may spill out of its cell (wide or tall frame): it takes no taps, its invisible hit area (the normal square) does. */
 .entity-sprite-image.is-sheet { pointer-events: none; }
 .entity-hit-area { fill: transparent; pointer-events: all; cursor: pointer; }
-.entity-character { fill: var(--color-accent); stroke: #2a1f10; stroke-width: 1.5; }
-.entity-enemy { fill: var(--color-hp); stroke: #2a1010; stroke-width: 1.5; }
+/* The icon, last tier of the pictures (design-doc §13): only seen; taps go to its hit area. */
+.entity-icon svg { pointer-events: none; }
 
 /* Target ring (design doc section 10 "Bersaglio nemico"): a flat,
    pulsing dashed hex on the ground of every enemy the character can

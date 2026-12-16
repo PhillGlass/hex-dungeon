@@ -2,7 +2,7 @@
  * renderer-entities.js
  *
  * Entities on the map: persistent DOM nodes (so movement can transition),
- * the 3-tier sprite (8-direction sheet, rotated single image, vector shape),
+ * the 3-tier sprite (8-direction sheet, rotated single image, the creature's icon),
  * facing, HP bar, and the paint order of walls and entities (orderStack).
  * Does NOT draw cells or walls (renderer-terrain.js) and does not move the
  * camera. Reads the game state, never mutates it. Depends on: ui/svg-util.js,
@@ -58,8 +58,7 @@ window.Game = window.Game || {};
       seenIds.add(enemy.id);
       upsertEntity(renderer, enemy.id, {
         center, drawSize, scale: enemy.spriteScale || 1,
-        imageId: withStatusPictures([enemy.typeId], enemy.statuses), shape: 'rect',
-        markerClass: 'entity-enemy',
+        imageId: withStatusPictures([enemy.typeId], enemy.statuses), ...iconOf(window.Game.EnemiesData[enemy.typeId]),
         dataAttr: { 'data-enemy-id': enemy.id },
         hp: enemy.hp, hpMax: window.Game.Stats.maxHp(enemy), statuses: enemy.statuses,
         // Enemies always face the character's current cell — recomputed
@@ -68,23 +67,42 @@ window.Game = window.Game || {};
       });
     });
 
-    // The character's allies (summons): drawn like the enemies, with a green bar, facing the nearest enemy.
+    // The character's allies (summons, the companion): drawn like the enemies, with a green bar. In combat they face the nearest enemy that is drawn
+    // (one lying hidden or out of sight does not turn them: it would give it away); outside it, like the character, the way of their last step.
     (state.allies || []).forEach((ally) => {
       if (!ally.alive || window.Game.FogOfWar.stateOf(fog, ally.col, ally.row) !== 'visible') return;
       const center = hex.hexToPixel(ally.col, ally.row, size, renderer.levelRows);
       seenIds.add(ally.id);
-      const foe = enemies.filter((e) => e.alive).sort((a, b) => window.Game.HexGrid.distance(ally.col, ally.row, a.col, a.row) - window.Game.HexGrid.distance(ally.col, ally.row, b.col, b.row))[0];
+      const known = renderer.entityNodes.get(ally.id);
+      const facingDeg = state.inCombat ? allyFacingInCombat(ally, center) : stepFacing(known, ally, center);
       upsertEntity(renderer, ally.id, {
         center, drawSize, scale: ally.spriteScale || 1,
-        imageId: withStatusPictures([ally.typeId], ally.statuses), shape: 'rect',
-        markerClass: 'entity-ally',
+        imageId: withStatusPictures([ally.typeId], ally.statuses), ...iconOf(window.Game.EnemiesData[ally.typeId]),
         dataAttr: { 'data-ally-id': ally.id },
         hp: ally.hp, hpMax: window.Game.Stats.maxHp(ally), statuses: ally.statuses,
-        facingDeg: foe ? angleDegBetween(center, hex.hexToPixel(foe.col, foe.row, size, renderer.levelRows)) : null,
+        facingDeg,
       });
       const node = renderer.entityNodes && renderer.entityNodes.get ? renderer.entityNodes.get(ally.id) : null;
       if (node && node.group) node.group.classList.add('is-ally');
+      if (node) node.cell = { col: ally.col, row: ally.row }; // (where it stood at this render: the start of its next step)
     });
+
+    /** In combat: toward the nearest enemy that is drawn (alive, in sight, not hidden); with none, the facing it had. */
+    function allyFacingInCombat(ally, center) {
+      const HexGrid = window.Game.HexGrid;
+      const foe = enemies
+        .filter((e) => e.alive && window.Game.FogOfWar.stateOf(fog, e.col, e.row) === 'visible' && !window.Game.Stealth.isHidden(e))
+        .sort((a, b) => HexGrid.distance(ally.col, ally.row, a.col, a.row) - HexGrid.distance(ally.col, ally.row, b.col, b.row))[0];
+      return foe ? angleDegBetween(center, hex.hexToPixel(foe.col, foe.row, size, renderer.levelRows)) : null;
+    }
+
+    /** Outside combat: the way of the step from the cell of the last render to this one; standing still (or put down elsewhere), the facing it had. */
+    function stepFacing(node, ally, center) {
+      const from = node && node.cell;
+      if (!from || (from.col === ally.col && from.row === ally.row)) return null;
+      if (window.Game.HexGrid.distance(from.col, from.row, ally.col, ally.row) > 2) return null; // not a step: a new floor, a side map
+      return angleDegBetween(hex.hexToPixel(from.col, from.row, size, renderer.levelRows), center);
+    }
 
     // The people of the shops (design-doc §5 «Negozi»): objects of their cell, drawn like creatures and always facing the character; their pictures
     // `npc-[id]-[theme]`, then `npc-[id]`, then their icon, upright. Static: drawn wherever the cell has been seen. Taps go through to the cell.
@@ -102,8 +120,8 @@ window.Game = window.Game || {};
         center, drawSize, scale: 1,
         // (the prisoner, roadmap Fase 12: its creature's pictures and icon, as that creature is drawn)
         imageId: data.prisoner ? withStatusPictures([obj.typeId], []) : npcImageChain(data.id, level.theme),
-        shape: data.prisoner ? 'rect' : 'icon', icon: data.prisoner ? (window.Game.EnemiesData[obj.typeId] || {}).icon : data.icon, iconColor: data.iconColor, upright: !data.prisoner,
-        markerClass: 'entity-npc', dataAttr: {},
+        ...iconOf(data.prisoner ? window.Game.EnemiesData[obj.typeId] : data), upright: !data.prisoner,
+        dataAttr: {},
         hp: 1, hpMax: 1, statuses: [],
         facingDeg: angleDegBetween(center, characterCenter),
       });
@@ -128,8 +146,8 @@ window.Game = window.Game || {};
       }
       upsertEntity(renderer, 'character', {
         center, drawSize, scale: 1,
-        imageId: withStatusPictures(characterImageChain(character), character.statuses), shape: 'circle',
-        markerClass: 'entity-character',
+        imageId: withStatusPictures(characterImageChain(character), character.statuses),
+        icon: window.Game.Rules.playerIcon, iconColor: 'var(--color-accent)',
         dataAttr: { 'data-character': 'true' },
         hidden: window.Game.Stealth.isHidden(character), // drawn half transparent (design-doc §10)
         hp: character.hp, hpMax: window.Game.Stats.maxHp(character), statuses: character.statuses,
@@ -198,7 +216,7 @@ window.Game = window.Game || {};
   }
 
   const SPRITE_SCALE = 1.9; // sprite drawn bigger than the hex on purpose — inside the cell, never clipped by it
-  const missingSpriteIds = new Set(); // image ids that failed to load once — skip straight to the fallback shape from then on
+  const missingSpriteIds = new Set(); // image ids that failed to load once — skip straight to the next tier from then on
 
   /** The pictures of one of the people of the shops (design-doc §5): of the theme of the floor, then the generic one. */
   const npcImageChain = (id, theme) => (theme ? ['npc-' + id + '-' + theme] : []).concat(['npc-' + id]);
@@ -206,7 +224,7 @@ window.Game = window.Game || {};
   /**
    * The pictures to try for the character, in order (design-doc §5, "Sprite del personaggio"): the picture named by the item's `sprite` if it sets one
    * (to share another item's art), then the picture of the item itself (`char-[id]`: a file in the folder is enough), then that of its category
-   * (`equipType`: light_armor, heavy_armor, robe, unarmored), then the default one, and last the vector icon. With nothing on the body the category is
+   * (`equipType`: light_armor, heavy_armor, robe, unarmored), then the default one, and last the icon. With nothing on the body the category is
    * `unarmored`. For the Dark Robes: char-dark_robes-sprite.png, char-dark_robes.png, char-robe-sprite.png, char-robe.png, character-sprite.png,
    * character.png, the icon.
    */
@@ -318,10 +336,9 @@ window.Game = window.Game || {};
    * `scale` multiplies that further, for a bigger creature
    * (entity.spriteScale, see assets/entities/README.md).
    *
-   * Falls back to a plain shape (circle for the character, rectangle
-   * for enemies) if the PNG is missing or fails to load — checked once
-   * per image id and cached, so a missing file doesn't retry on every
-   * re-render.
+   * Falls back to the entity's icon (design-doc §13) if no PNG of its
+   * chain loads — checked once per image id and cached, so a missing
+   * file doesn't retry on every re-render.
    */
   /** «×N» in a small accent circle at the top right of an enemy's cell: the shots of a volley given to it. */
   function shotCount(center, drawSize, n) {
@@ -336,7 +353,7 @@ window.Game = window.Game || {};
   }
 
   function upsertEntity(renderer, id, opts) {
-    const { center, drawSize, scale, imageId, shape, markerClass, dataAttr, hp, hpMax, facingDeg, statuses } = opts;
+    const { center, drawSize, scale, imageId, dataAttr, hp, hpMax, facingDeg, statuses } = opts;
     const spriteSize = drawSize * SPRITE_SCALE * scale;
 
     let node = renderer.entityNodes.get(id);
@@ -400,19 +417,19 @@ window.Game = window.Game || {};
     // actually changed — in practice almost never, since an entity's
     // image id/shape/size are stable for its whole lifetime — rather
     // than tearing it down every render.
-    const signature = imageId + '|' + shape + '|' + spriteSize;
+    const signature = imageId + '|' + opts.icon + '|' + spriteSize;
     if (node.builtFor !== signature) {
       node.visual.innerHTML = '';
       node.frameImage = null;
       node.spriteSize = spriteSize; // (kept for a rebuild after a missing file: applyCurrentFacing)
-      node.fallbackIcon = shape === 'icon' ? { icon: opts.icon, iconColor: opts.iconColor } : null; // (the last tier of a person of a shop)
-      buildVisual(node, imageId, shape, spriteSize, markerClass, dataAttr);
+      node.fallbackIcon = { icon: opts.icon, iconColor: opts.iconColor }; // the last tier, when no picture of the chain loads
+      buildVisual(node, imageId, spriteSize, dataAttr);
       node.builtFor = signature;
     }
 
     // Facing: an 8-direction sheet just swaps to the closest pre-drawn
     // frame (no rotation — that frame is already drawn facing that
-    // way); the single-image/vector fallback instead rotates the
+    // way); a single image instead rotates the
     // whole thing continuously, as before. node.spriteMode reflects
     // whichever tier actually loaded, which can change later (e.g. a
     // sheet's `error` event demotes it to 'single' — see buildVisual),
@@ -422,7 +439,7 @@ window.Game = window.Game || {};
         showFrame(node, frameIndexForFacing(effectiveFacingDeg));
         node.visual.style.transform = '';
       } else {
-        node.visual.style.transform = node.upright || (node.spriteMode === 'single' && node.fixedPicture) ? '' : `rotate(${rotationForFacing(effectiveFacingDeg)}deg)`; // (a person of a shop stands upright: only a sheet turns it)
+        node.visual.style.transform = isUnrotated(node) ? '' : `rotate(${rotationForFacing(effectiveFacingDeg)}deg)`;
       }
     }
 
@@ -473,24 +490,24 @@ window.Game = window.Game || {};
    * (missingSpriteSheetIds/missingSpriteIds), so it's only attempted
    * once per imageId, not once per entity instance.
    */
-  function buildVisual(node, chain, shape, spriteSize, markerClass, dataAttr) {
-    // `chain`: an image id or a list of them, tried in order (for each one its sheet, then its single image); with none left, the vector shape with the icon.
+  function buildVisual(node, chain, spriteSize, dataAttr) {
+    // `chain`: an image id or a list of them, tried in order (for each one its sheet, then its single image); with none left, the icon.
     const ids = [].concat(chain);
     const imageId = ids.find((id) => !(missingSpriteSheetIds.has(id) && missingSpriteIds.has(id)));
     if (imageId === undefined) {
-      node.visual.appendChild(fallbackShapeLocal(shape, spriteSize, markerClass, dataAttr, node));
-      node.spriteMode = 'vector';
+      node.visual.appendChild(fallbackIcon(node, spriteSize, dataAttr));
+      node.spriteMode = 'icon';
       return;
     }
     if (missingSpriteSheetIds.has(imageId)) {
-      buildSingleImage(node, imageId, ids, shape, spriteSize, markerClass, dataAttr);
+      buildSingleImage(node, imageId, ids, spriteSize, dataAttr);
     } else {
-      buildSpriteSheet(node, imageId, ids, shape, spriteSize, markerClass, dataAttr);
+      buildSpriteSheet(node, imageId, ids, spriteSize, dataAttr);
     }
   }
 
   /** Tier 1: assets/entities/{imageId}-sprite.png, an 8-direction sheet. Falls to buildSingleImage on error. */
-  function buildSpriteSheet(node, imageId, chain, shape, spriteSize, markerClass, dataAttr) {
+  function buildSpriteSheet(node, imageId, chain, spriteSize, dataAttr) {
     // Unique per node/build so multiple entities using the same sheet
     // (e.g. several enemies of the same type, later) don't collide on
     // one <clipPath> id.
@@ -533,7 +550,7 @@ window.Game = window.Game || {};
       missingSpriteSheetIds.add(imageId);
       node.visual.innerHTML = '';
       node.frameImage = null;
-      buildVisual(node, chain, shape, spriteSize, markerClass, dataAttr); // its single image, or the next id of the chain
+      buildVisual(node, chain, spriteSize, dataAttr); // its single image, or the next id of the chain
       applyCurrentFacing(node); // demoted after the first render: re-apply the pose now, not at the next render
     });
     clipped.appendChild(image);
@@ -545,10 +562,10 @@ window.Game = window.Game || {};
     placeSheet(node, spriteSize);
   }
 
-  /** Tier 2: the single image, rotated; when it is missing too, the next id of the chain, or at the end the vector shape. */
-  function buildSingleImage(node, imageId, chain, shape, spriteSize, markerClass, dataAttr) {
+  /** Tier 2: the single image, rotated; when it is missing too, the next id of the chain, or at the end the icon. */
+  function buildSingleImage(node, imageId, chain, spriteSize, dataAttr) {
     if (missingSpriteIds.has(imageId)) {
-      buildVisual(node, chain, shape, spriteSize, markerClass, dataAttr);
+      buildVisual(node, chain, spriteSize, dataAttr);
       return;
     }
     const image = el('image', {
@@ -562,7 +579,7 @@ window.Game = window.Game || {};
     image.addEventListener('error', () => {
       missingSpriteIds.add(imageId);
       node.visual.innerHTML = '';
-      buildVisual(node, chain, shape, spriteSize, markerClass, dataAttr); // the next id of the chain, or the vector shape
+      buildVisual(node, chain, spriteSize, dataAttr); // the next id of the chain, or the icon
       applyCurrentFacing(node);
     });
     node.visual.appendChild(image);
@@ -571,7 +588,7 @@ window.Game = window.Game || {};
 
   /**
    * Puts a picture just rebuilt (after a missing file fell to the next of the chain) in the entity's last known facing: a sheet shows the frame of
-   * that facing, unrotated; a single image or the vector shape is rotated. Without it a sheet came back at its default frame (or, worse, rotated whole).
+   * that facing, unrotated; a single image is rotated (the icon never is). Without it a sheet came back at its default frame (or, worse, rotated whole).
    */
   function applyCurrentFacing(node) {
     if (node.lastFacingDeg === null || node.lastFacingDeg === undefined) return;
@@ -580,34 +597,43 @@ window.Game = window.Game || {};
       node.visual.style.transform = '';
       return;
     }
-    node.visual.style.transform = node.upright || (node.spriteMode === 'single' && node.fixedPicture) ? '' : `rotate(${rotationForFacing(node.lastFacingDeg)}deg)`;
+    node.visual.style.transform = isUnrotated(node) ? '' : `rotate(${rotationForFacing(node.lastFacingDeg)}deg)`;
   }
 
-  /** Local-origin version of the fallback shape (circle/rect), for use inside an already-translated entity group. */
-  function fallbackShapeLocal(shape, spriteSize, markerClass, dataAttr, node) {
-    const attrs = Object.assign({}, dataAttr);
-    if (shape === 'icon' && node && node.fallbackIcon) { // a person of a shop with no picture: its icon, the size of an object's (the cell's)
-      const side = spriteSize / SPRITE_SCALE * 1.05;
-      const icon = window.Game.iconSvgNested(node.fallbackIcon.icon, -side / 2, -side / 2, side);
-      const path = icon.querySelector('path');
-      if (path && node.fallbackIcon.iconColor) path.style.fill = node.fallbackIcon.iconColor;
-      const g = el('g', { class: 'entity-marker ' + markerClass });
-      g.appendChild(icon);
-      return g;
+  /**
+   * What stands as drawn instead of turning to its facing: the icon (a head upside down reads badly), a person of a shop (only a sheet turns it)
+   * and the picture of a status.
+   */
+  function isUnrotated(node) {
+    return node.spriteMode === 'icon' || node.upright || (node.spriteMode === 'single' && node.fixedPicture);
+  }
+
+  /** The icon of an entity's data and its colour, for the last tier of its pictures (`iconColor`; without one, the colour of the text). */
+  function iconOf(data) {
+    return { icon: data && data.icon, iconColor: (data && data.iconColor) || 'var(--color-text)' };
+  }
+
+  /**
+   * The last tier, when no picture of the chain loads (design-doc §13: the icon is the fallback of a sprite): the entity's icon in its colour,
+   * upright, the size of the icons of a cell; taps go to an invisible square as large as a sprite's (as for a sheet), which carries the data-*.
+   */
+  function fallbackIcon(node, spriteSize, dataAttr) {
+    const g = el('g', { class: 'entity-icon' });
+    const side = spriteSize / SPRITE_SCALE * 1.05;
+    const { icon, iconColor } = node.fallbackIcon || {};
+    if (icon) {
+      const svg = window.Game.iconSvgNested(icon, -side / 2, -side / 2, side);
+      const path = svg.querySelector('path');
+      if (path) path.style.fill = iconColor;
+      g.appendChild(svg);
     }
-    if (shape === 'circle') {
-      Object.assign(attrs, {
-        cx: 0, cy: 0, r: spriteSize * 0.32,
-        class: 'entity-marker ' + markerClass,
-      });
-      return el('circle', attrs);
-    }
-    const side = spriteSize * 0.56;
-    Object.assign(attrs, {
-      x: -side / 2, y: -side / 2, width: side, height: side,
-      class: 'entity-marker ' + markerClass,
+    const hitArea = el('rect', {
+      x: -spriteSize / 2, y: -spriteSize / 2, width: spriteSize, height: spriteSize,
+      class: 'entity-hit-area',
     });
-    return el('rect', attrs);
+    Object.keys(dataAttr || {}).forEach((k) => hitArea.setAttribute(k, dataAttr[k]));
+    g.appendChild(hitArea);
+    return g;
   }
 
   window.Game.RendererEntities = { drawEntities };

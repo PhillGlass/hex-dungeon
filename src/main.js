@@ -162,6 +162,7 @@
       aimKeys: aiming ? aiming.aimKeys : null,
       aimCounts: aiming ? aiming.counts || null : null,
       allies: run.allies || [],
+      inCombat: run.mode === 'combat',
       cellEffects: run.cellEffects,
     });
     Hud.update(state.hud, run, { walking: state.animatingMove });

@@ -70,6 +70,7 @@ window.Game.Rules = {
   playerLos: 5, // base line of sight in cells (design-doc §2, §14)
   playerBaseHp: 10,
   playerBaseMana: 10,
+  playerIcon: 'GiCowled', // the character's icon on the map when none of its pictures loads (design-doc §13: the icon is the fallback of a sprite)
 
   // --- Drops -----------------------------------------------------------------
   equippedDropChance: 0.25, // chance an equipped non-natural enemy item drops (bosses: 1)

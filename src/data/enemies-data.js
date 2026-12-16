@@ -60,7 +60,7 @@ window.Game.EnemiesData = {
     summon: true, // a summon: in no region's population
     name: 'Spectral Wolf',
     type: 'spirit', family: 'wolf',
-    icon: 'GiWolfHead',
+    icon: 'GiWolfHead', iconColor: '#93c5fd',
     aiBehavior: 'melee',
     temperament: 'aggressive', // design-doc §4: it never gives up the chase
     visionRadius: 5,
@@ -76,7 +76,7 @@ window.Game.EnemiesData = {
     id: 'goblin_shaman', recruitable: true,
     name: 'Goblin Shaman',
     type: 'humanoid', family: 'goblin', role: 'support', minCompanions: 4, maxPerEncounter: 1, // only in a goblin encounter of 5 or more, one at most
-    icon: 'GiWizardFace',
+    icon: 'GiWizardFace', iconColor: '#65a30d',
     aiBehavior: 'caster', keepDistance: 3, // keeps at the reach of its spells, never closer than 3 if it can step back
     temperament: 'defensive', // design-doc §4: it gives up when it loses sight of the character
     visionRadius: 6,
@@ -97,7 +97,7 @@ window.Game.EnemiesData = {
     id: 'cultist', recruitable: true,
     name: 'Cultist',
     type: 'humanoid', family: 'cultist', role: 'core', packSize: { min: 1, max: 2 }, packWith: 'species',
-    icon: 'GiCultist',
+    icon: 'GiCultist', iconColor: '#8b7fb0',
     aiBehavior: 'caster', keepDistance: 3,
     temperament: 'defensive', // design-doc §4: it gives up when it loses sight of the character
     visionRadius: 6,
@@ -115,7 +115,7 @@ window.Game.EnemiesData = {
     id: 'cave_spider',
     name: 'Cave Spider',
     type: 'beast', family: 'spider', role: 'core', packSize: { min: 1, max: 3 }, packWith: 'species',
-    icon: 'GiSpiderAlt',
+    icon: 'GiSpiderAlt', iconColor: '#a16207',
     aiBehavior: 'melee',
     temperament: 'defensive', // design-doc §4: it gives up when it loses sight of the character
     hidden: true, // it starts HIDDEN (design-doc §4): it waits unseen and strikes first when the character comes within reach of what it can do
@@ -139,7 +139,7 @@ window.Game.EnemiesData = {
     id: 'dungeon_rat',
     name: 'Dungeon Rat',
     type: 'beast', family: 'rat', role: 'core', packSize: { min: 2, max: 3 }, packWith: 'species', // ITS TRAIT, the swarm: weak alone, in numbers it bites through
-    icon: 'GiRat',
+    icon: 'GiRat', iconColor: '#b8a48c',
     aiBehavior: 'melee',
     temperament: 'defensive', // design-doc §4: it gives up when it loses sight of the character
     visionRadius: 5, // same line of sight as the character (design doc §9)
@@ -176,7 +176,7 @@ window.Game.EnemiesData = {
     id: 'goblin_raider', recruitable: true,
     name: 'Goblin Raider',
     type: 'humanoid', family: 'goblin', role: 'core', packSize: { min: 2, max: 4 }, packWith: 'family', // a coward alone, dangerous in a pack
-    icon: 'GiGoblinHead',
+    icon: 'GiGoblinHead', iconColor: '#4d7c0f',
     aiBehavior: 'melee',
     temperament: 'aggressive', // design-doc §4: it never gives up the chase
     visionRadius: 5,
@@ -205,7 +205,7 @@ window.Game.EnemiesData = {
     id: 'goblin_archer', recruitable: true,
     name: 'Goblin Archer',
     type: 'humanoid', family: 'goblin', role: 'member', // only with goblins
-    icon: 'GiGoblinHead',
+    icon: 'GiGoblinHead', iconColor: '#84cc16',
     aiBehavior: 'ranged_kiting',
     temperament: 'defensive', // design-doc §4: it gives up when it loses sight of the character
     visionRadius: 5, // same line of sight as the character (design doc §9)
@@ -366,7 +366,7 @@ window.Game.EnemiesData = {
     id: 'giant_crab',
     name: 'Giant Crab',
     type: 'beast', family: 'crab', role: 'core', packSize: { min: 1, max: 1 }, packWith: 'species', // always alone
-    icon: 'GiCrab',
+    icon: 'GiCrab', iconColor: '#ea580c',
     aiBehavior: 'melee',
     temperament: 'aggressive', // design-doc §4: it never gives up the chase
     visionRadius: 5, // same line of sight as the character (design doc §9)

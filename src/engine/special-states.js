@@ -65,7 +65,11 @@ window.Game = window.Game || {};
     if (o.status) chance = Math.min(0.95, StatusEngine.effectiveChance(target, o.status, chance));
     const roll = G().Rng.rand(run.rng);
     const won = roll < chance;
-    log(run, `${actor.name} tries to ${o.what || 'overcome'} ${target.name}: ${o.item ? 'power' : NAMES[attr]} ${a} against ${o.against !== undefined ? 'power' : NAMES[defense]} ${d}${guard ? `, resisted −${Math.round(guard * 100)}%` : ''}, ${Math.round(chance * 100)}%, rolled ${Math.round(roll * 100)}% \u2014 ${won ? 'success' : 'fails'}.`);
+    // The log: an event — the attempt, the calc, the outcome. A won test with a status to put on leaves the outcome to it ("Orc is Bleeding"),
+    // a won escape to "breaks free"
+    const calc = `${o.item ? 'power' : NAMES[attr]} ${a} against ${o.against !== undefined ? 'power' : NAMES[defense]} ${d}${guard ? `, resisted −${Math.round(guard * 100)}%` : ''}, ${Math.round(chance * 100)}%, rolled ${Math.round(roll * 100)}%`;
+    const results = won ? (o.status || o.escape ? [] : [{ text: 'Succeeds', kind: 'plain' }]) : [{ text: 'Fails', kind: 'none' }];
+    G().Events.event(run, `${actor.name} tries to ${o.what || 'overcome'} ${target.name}`, { calc, results });
     if (!won && !o.escape) G().Events.say(run, target, 'resisted');
     return won;
   }
@@ -93,10 +97,10 @@ window.Game = window.Game || {};
       const free = cell && Movement.canEnter(target, cell) && !Queries.occupiedCellKeys(run, target).has(HexGrid.key(away.col, away.row));
       if (free) {
         target.col = away.col; target.row = away.row;
-        log(run, `${target.name} is pushed back.`);
+        G().Events.result(run, `${target.name} is pushed back`, 'plain');
         if (target === run.character) G().Commands.enterCell(run, away.col, away.row);
         else { extinguishIfWater(run, target); G().Traps.trigger(run, target); } // pushed onto a trap, it goes off
-      } else log(run, `${target.name} cannot be pushed back: something is in the way.`);
+      } else G().Events.result(run, `${target.name} cannot be pushed back: something is in the way`, 'none');
     }
     if (!(opts && opts.noFall)) knockdown(run, actor, target, 0, attr);
     return true;
@@ -161,7 +165,7 @@ window.Game = window.Game || {};
         else free = false;
       } else StatusEngine.remove(run, entity, s.id, 'ends'); // (a grab whose holder is gone)
     });
-    if (free) log(run, `${entity.name} breaks free.`, 'good');
+    if (free) G().Events.result(run, `${entity.name} breaks free`, 'positive');
     G().Events.say(run, entity, free ? 'brokeFree' : 'stillHeld');
     return free;
   }

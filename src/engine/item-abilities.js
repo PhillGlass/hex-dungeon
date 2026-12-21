@@ -126,7 +126,7 @@ window.Game = window.Game || {};
     G().TurnFlow.spendSeconds(run, useSecondsOf(c, item));
     if (!c.alive) return { ok: true };
     G().EntityModel.consumeFromQuickSlot(c, slot);
-    G().Events.log(run, `You use a ${item.name}.`, 'combat');
+    G().Events.event(run, `You use a ${item.name}`); // (its heal, its statuses: results of this event)
     G().AbilityEffects.resolve(run, c, a, [], null);
     G().TurnFlow.endTurnIfSpent(run);
     return { ok: true };
@@ -167,7 +167,7 @@ window.Game = window.Game || {};
     const a = useAbilityOf(data);
     if (!a || a.target !== 'self') return { ok: false }; // (an aimed one is used from a quick slot)
     if (EntityModel.removeFromInventory(run.character, itemId, 1) <= 0) return { ok: false };
-    G().Events.log(run, `You use a ${data.name}.`, 'combat');
+    G().Events.event(run, `You use a ${data.name}`);
     G().AbilityEffects.resolve(run, run.character, a, [], null);
     return { ok: true };
   }

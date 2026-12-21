@@ -331,7 +331,7 @@
     getState: () => state, dispatch: (...a) => dispatch(...a), refreshAndRender: () => refreshAndRender(), persistRun: () => persistRun(), showSplash: () => showSplash(),
   });
   const {
-    onAttackEnemy, onUseQuickSlot, onOpenAbility, onOpenChar, onLevelUp, onEndTurn, onBreakFree, onHandButton, onStatusTap, onShowEnemyInfo,
+    onAttackEnemy, onUseQuickSlot, onOpenAbility, onOpenChar, onOpenJourney, onLevelUp, onEndTurn, onBreakFree, onHandButton, onStatusTap, onShowEnemyInfo,
     onStartAbility, onAimTap, menuHandlers, showLootNotice, hideLootNotice, openLootHere, onOpenEquip, onOpenMenu, modalController,
   } = actions;
 
@@ -384,6 +384,7 @@
     Game.Modal.init(document.getElementById('modal-root'), modalController);
     Game.Sheet.init(document.getElementById('sheet-root'), document.getElementById('tab-bar'));
     Game.CharPanel.init(modalController);
+    Game.JourneyPanel.init(modalController);
     Game.EquipPanel.init(modalController);
     Game.ShopPanel.init(modalController);
     Game.StashPanel.init(modalController);
@@ -400,6 +401,7 @@
     state.hud.lootButton.addEventListener('click', openLootHere);
     state.hud.descendButton.addEventListener('click', onDescend);
     state.hud.levelUpButton.addEventListener('click', onLevelUp);
+    Game.LogView.wire(state.hud, () => state.run); // a tap on the log opens its history (design-doc §10)
 
     Input.wireInput(state.renderer.svg, state.hud, {
       onCellTap,
@@ -414,6 +416,7 @@
       onClearPreview,
       onUseQuickSlot,
       onOpenChar,
+      onOpenJourney,
       onOpenAbility,
       onOpenEquip,
       onEmptyQuickSlot: (slotKey) => Game.EquipPanel.openForSlot(slotKey),

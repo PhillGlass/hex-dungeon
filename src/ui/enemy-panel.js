@@ -77,7 +77,7 @@ window.Game = window.Game || {};
     ])));
   }
 
-  /** Dismiss (roadmap Fase 12): a confirmation, as Delete save's; Cancel goes back to the sheet. */
+  /** Dismiss (roadmap Fase 12): a confirmation, as New Game's; Cancel goes back to the sheet. */
   function confirmDismiss(companion) {
     G().Modal.open(`Dismiss ${companion.name}?`, el('div', {}, [el('p', { text: `${companion.name} will leave you for good.` })]), [
       { label: 'Cancel', onClick: () => open(companion.id) },

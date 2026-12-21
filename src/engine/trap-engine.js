@@ -66,11 +66,13 @@ window.Game = window.Game || {};
     if (cell.object.id === 'secret_door') { // design-doc §15: +25 XP
       G().Events.log(run, 'You find a secret door!', 'good');
       G().Events.say(run, placeOf(run, cell), 'secretDoor');
-      run.stats.secrets = (run.stats.secrets || 0) + 1;
+      G().RunEngine.secretOf(run, run.floor).doorFound = true; // found for the whole pass: a floor made again shows it, with no XP (design-doc §15)
+      G().Journey.count(run, 'secrets');
       G().Progression.awardXp(run, G().Rules.xp.secretDoor);
       return;
     }
     G().Events.log(run, `You spot a ${nameOf(trapAt(cell))}.`, 'system');
+    G().Journey.count(run, 'trapsFound');
   }
 
   /** What hidden thing is on `cell` for the character to find: 'trap', 'door' (a secret door), or null. */
@@ -92,10 +94,11 @@ window.Game = window.Game || {};
     const t = trap.data.trap;
     const name = nameOf(trap);
     remove(cell);
-    Events.log(run, `${entity === run.character ? 'You set' : entity.name + ' sets'} off a ${name}!`, entity === run.character ? 'bad' : 'combat');
+    // The log: one event — who set it off, then the damage of the trap (its calc and result go to this event) and its status
+    Events.event(run, `${entity === run.character ? 'You set' : entity.name + ' sets'} off a ${name}!`);
     Events.fx(run, { type: 'float', col: entity.col, row: entity.row, label: name, color: '#f87171' });
     if (!Stats.cannotReact(entity) && Rng.rand(run.rng) < Stats.dodge(entity)) {
-      Events.log(run, `${entity.name} dodges the ${name.toLowerCase()} (dodge chance ${(Stats.dodge(entity) * 100).toFixed(1)}%).`, 'combat');
+      Events.result(run, `${entity.name} dodges the ${name.toLowerCase()} (dodge chance ${(Stats.dodge(entity) * 100).toFixed(1)}%)`, 'dodge');
       return true;
     }
     const element = t.elements ? t.elements.find((e) => e.type === trap.object.element) : null;
@@ -104,7 +107,7 @@ window.Game = window.Game || {};
       const dice = { count: G().Regions.grade(run.floor), sides: t.damage.sides }; // the power grows in the number of dice (design-doc §15)
       const amount = Rng.rollDice(run.rng, dice);
       CombatEngine.applyDamage(run, entity, amount, damageType, {
-        noDodge: true, attackText: `The ${name} hits ${entity.name}`, rollText: `rolls ${amount} (${dice.count}d${dice.sides}) ${damageType}`,
+        noDodge: true, inEvent: true, attackText: `The ${name} hits ${entity.name}`, rollText: `rolls ${amount} (${dice.count}d${dice.sides}) ${damageType}`,
         cause: 'a trap', floatDamage: true,
       });
     }
@@ -198,6 +201,7 @@ window.Game = window.Game || {};
       EntityModel.addToInventory(run.character, item.id, quantity);
       Events.log(run, `You disarm the ${name} (${Math.round(p * 100)}%, rolled ${Math.round(roll * 100)}%) and keep ${quantity > 1 ? item.name + ' \u00D7' + quantity : item.name}.`, 'good');
       Progression.awardXp(run, Rules.xp.disarmTrap * difficulty);
+      G().Journey.count(run, 'trapsDisarmed');
       return 'success';
     }
     Events.log(run, `You fail to disarm the ${name} (${Math.round(p * 100)}%, rolled ${Math.round(roll * 100)}%).`, 'bad');

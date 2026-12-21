@@ -3,7 +3,8 @@
  *
  * The very first screen (design doc, section 17; roadmap Fase 1A.6-1A.8):
  * decides between resuming the saved hero ("Continue") or creating one
- * ("New Game"), and hosts How to play / Credits / Delete save. Owns
+ * ("New Game": it erases the saved game; design-doc §17, there is no
+ * separate "Delete save"), and hosts How to play / Credits. Owns
  * nothing about the dungeon itself — once a hero is chosen it hands
  * back to main.js via the `onStart(save)` callback and gets out of the
  * way; main.js/Input/Modal only start wiring the actual game after that.
@@ -109,16 +110,6 @@ window.Game = window.Game || {};
     ]);
   }
 
-  function confirmDeleteSave(onConfirm) {
-    const body = el('div', {}, [
-      el('p', { text: 'This permanently erases your saved hero. This cannot be undone.' }),
-    ]);
-    openPopup('Delete save?', body, [
-      { label: 'Cancel' },
-      { label: 'Delete', primary: true, onClick: onConfirm },
-    ]);
-  }
-
   /** name field + New Game button, shared by the "no save" state and by "New Game" after a confirmed wipe. */
   function nameEntryBlock(onCreate) {
     const input = el('input', {
@@ -192,16 +183,6 @@ window.Game = window.Game || {};
 
       card.appendChild(continueBtn);
       card.appendChild(newGameBtn);
-
-      const deleteBtn = el('button', { class: 'splash-link-btn splash-delete-btn', text: 'Delete save' });
-      deleteBtn.addEventListener('click', () => {
-        confirmDeleteSave(() => {
-          ctx.deleteAll()
-            .catch((e) => console.warn('Could not delete the save.', e))
-            .then(() => renderLanding(null));
-        });
-      });
-      card.appendChild(deleteBtn);
     }
 
     card.appendChild(links);

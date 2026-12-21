@@ -63,6 +63,11 @@ window.Game = window.Game || {};
       else window.Game.CharPanel.open();
     }
 
+    function onOpenJourney() {
+      if (window.Game.Sheet.current() === 'journey') window.Game.Sheet.close();
+      else window.Game.JourneyPanel.open();
+    }
+
     function onEndTurn() {
       if (S().animatingMove) return;
       app.dispatch(Commands.endTurn);
@@ -237,7 +242,7 @@ window.Game = window.Game || {};
     };
 
     return {
-      onAttackEnemy, onUseQuickSlot, onOpenAbility, onOpenChar, onLevelUp, onEndTurn, onBreakFree, onHandButton, onStatusTap, onShowEnemyInfo,
+      onAttackEnemy, onUseQuickSlot, onOpenAbility, onOpenChar, onOpenJourney, onLevelUp, onEndTurn, onBreakFree, onHandButton, onStatusTap, onShowEnemyInfo,
       onStartAbility, onAimTap, menuHandlers, showLootNotice, hideLootNotice, openLootHere, onOpenEquip, onOpenMenu, modalController, aimController,
     };
   }

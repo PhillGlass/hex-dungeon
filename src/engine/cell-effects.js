@@ -63,7 +63,7 @@ window.Game = window.Game || {};
     }
     if (data.status && entity.alive) { // the opposed test, with the attribute the cell remembers
       const status = G().StatusesData[data.status.id];
-      if (G().SpecialStates.isImmune(entity, data.status.id)) { Events.log(run, `${entity.name} is immune to ${status.name}.`, 'combat'); Events.say(run, entity, 'immune'); return; }
+      if (G().SpecialStates.isImmune(entity, data.status.id)) { Events.result(run, `${entity.name} is immune to ${status.name}`, 'none'); Events.say(run, entity, 'immune'); return; }
       const who = { name: `${data.name} (${here.source})` };
       if (!G().SpecialStates.contest(run, who, entity, { attr: here.attr, power: here.power, item: !!here.item, defense: status.defense, what: `inflict ${status.name} on`, status: data.status.id })) return;
       StatusEngine.add(run, entity, data.status.id, { turns: data.status.turns, power: here.power });

@@ -30,7 +30,7 @@ window.Game = window.Game || {};
     (run.allies || []).concat(run.enemies).filter((a) => a.alive && a.keptBy === key).forEach((a) => { a.alive = false; G().Events.log(run, `${a.name} fades away.`, 'combat'); });
     if (run.allies) run.allies = run.allies.filter((a) => a.alive);
     const name = (G().AbilitiesData[entry.ability] || { name: entry.ability }).name;
-    G().Events.log(run, `${entity.name}: concentration on ${name} broken (${reason}).`, entity === run.character ? 'bad' : 'combat');
+    G().Events.log(run, `${entity.name}: concentration on ${name} broken (${reason}).`, 'combat'); // (the same for every creature)
     return true;
   }
 

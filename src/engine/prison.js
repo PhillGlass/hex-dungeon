@@ -89,6 +89,7 @@ window.Game = window.Game || {};
     const typeId = cell.object.typeId;
     delete cell.object;
     record(run).prisonerTaken = true;
+    G().Journey.count(run, 'prisoners'); // (once per pass: the prisoner does not come back)
     const companion = G().Companion.join(run, typeId);
     companion.col = col; companion.row = row; // (it stands where it was chained)
     return { ok: true, companion };

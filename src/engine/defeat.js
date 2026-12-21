@@ -39,6 +39,7 @@ window.Game = window.Game || {};
     G().SpecialStates.releaseFrom(run, entity.id); // what it was holding is let go
     G().Concentration.breakAll(run, entity, 'death'); // and what it kept up by concentrating
     run.stats.kills += 1;
+    G().Journey.enemyDefeated(run, entity); // bosses, the strongest defeated (engine/journey.js)
     if ((G().EnemiesData[entity.typeId] || {}).boss) run.bossKilled = true; // it will not come back if the character dies on this floor (design-doc §11)
     const dropped = LootEngine.generateLoot(entity.typeId, run.rng, (id) => G().EntityModel.owns(run.character, id));
     if (entity.carries) dropped.items.push(G().EntityModel.newStack(entity.carries, 1, {})); // what it carried (the prison's key, engine/prison.js)

@@ -130,6 +130,7 @@ window.Game = window.Game || {};
         if (foe && foe.alive && w) {
           const ability = G().AbilitiesData[due.by];
           Events.say(run, character, due.by === 'retaliation' ? 'counter' : 'riposte');
+          G().Journey.beginHeroAction(run, ability.name); // (a counter is an action of the hero of its own)
           const r = G().CombatEngine.attackWithWeapon(run, character, foe, w, { label: ability.name, mult: ability.counterMult || 1 });
           Events.fx(run, { type: 'attack', attackerId: 'character', targetId: foe.id, attackerCol: character.col, attackerRow: character.row, targetCol: foe.col, targetRow: foe.row, damageType: w.damageType, rangeCells: w.rangeCells, connected: !r.dodged, damage: r.damage });
           return { done: false };

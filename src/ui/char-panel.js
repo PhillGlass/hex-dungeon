@@ -5,7 +5,7 @@
  * built with the same modal as the other screens (ui/modal.js). Sections: name, level and XP; the attributes with the points to spend
  * (each "+" is a command, `spendAttributePoint`, and the sheet is drawn again); HP and Mana; what the character does in combat (dodge,
  * weight, absorption, melee bonus, sight, cost of a step, concentrations, each attack); resistances; active effects (a tap on one reads
- * what it does); the statistics of this life. It only reads the game through the engine's functions and never changes it itself.
+ * what it does). The statistics are in the Journey (ui/journey-panel.js). It only reads the game through the engine's functions and never changes it itself.
  * The blocks it shares with the enemy sheet are in ui/sheet-parts.js.
  * Depends on: ui/modal.js, ui/sheet-parts.js, engine stats/progression, data/rules-data.js, data/statuses-data.js.
  */
@@ -66,18 +66,6 @@ window.Game = window.Game || {};
     ];
   }
 
-  function statistics(run) {
-    const seconds = run.stats.seconds;
-    const turns = Math.round(seconds / G().Rules.turnSeconds);
-    return section('Statistics', [el('div', { class: 'char-box' }, [
-      row('Enemies defeated', String(run.stats.kills)),
-      row('Damage dealt', String(run.stats.damageDealt)),
-      row('Damage taken', String(run.stats.damageTaken)),
-      row('Time this life', `${turns} turn${turns === 1 ? '' : 's'} (${G().Modal.clock(seconds)})`),
-      row('Deaths', String(run.deaths)),
-    ])]);
-  }
-
   /** The passive abilities learned (design-doc §10: they show only here and in the tree): icon in the colour of the branch, name, what it gives. */
   function passives(character) {
     const { AbilitiesData, SkillTree, SkillTreeData } = G();
@@ -103,7 +91,7 @@ window.Game = window.Game || {};
       .concat(attributes(character, S), [
         P.vitals(character),
         section('Combat', [P.combat(character, true)].concat(P.attacks(character))),
-        P.resistances(character, false), P.activeEffects(character, false), passives(character), statistics(run),
+        P.resistances(character, false), P.activeEffects(character, false), passives(character),
       ]));
     G().Sheet.open('char', { title: 'Char', body });
   }

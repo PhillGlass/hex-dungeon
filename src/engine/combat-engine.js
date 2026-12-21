@@ -77,8 +77,9 @@ window.Game = window.Game || {};
    *   { hit, dodged, halved, dodgeChancePercent, rawDamage, absorption, resistPercent, damage }
    * (`hit`: it was not dodged — it can still have done no damage). `opts`:
    *   source        the creature that deals it (null: poison, fire…) — whose counters and whose name
-   *   attackText    how the log line starts: "Mario attacks Rat with Long Sword"
-   *   rollText      what was rolled: "rolls 5 (1d8) +1 melee = 6 slashing"
+   *   attackText    the action of the log event: "Mario attacks Rat with Long Sword"
+   *   rollText      what was rolled, the first piece of the event's calc: "rolls 5 (1d8) +1 melee = 6 slashing"
+   *   inEvent       the calc and the result go to the event already open (a trap: "You set off a Spike Trap!") instead of a new one
    *   ignoreAbsorb  poison, fire over time and cell effects ignore absorption
    *   noDodge       a blow that cannot be dodged (an ability that says so)
    *   cause         what the report says killed the character when there is no source ("poison")
@@ -97,11 +98,13 @@ window.Game = window.Game || {};
     const at = { col: target.col, row: target.row };
 
     let dmg = result.rawDamage;
+    // The log (design-doc §10 «Log»): one event — the action, the calc (no piece that is zero), the result.
+    const open = () => (o.inEvent && G().Events.openEvent(run)) || Events.event(run, o.attackText || (o.source ? `${o.source.name} attacks ${target.name}` : `${target.name} is hurt`));
     if (!o.noDodge && !Stats.cannotReact(target) && Rng.rand(run.rng) < Stats.dodge(target)) {
       if (!o.area) {
         result.hit = false;
         result.dodged = true;
-        log(run, `${target.name} dodges ${o.source ? o.source.name + "'s" : 'the'} attack (dodge chance ${result.dodgeChancePercent.toFixed(1)}%).`, 'combat');
+        open().results.push({ text: `${target.name} dodges the attack (dodge chance ${result.dodgeChancePercent.toFixed(1)}%)`, kind: 'dodge' });
         Events.fx(run, { type: 'float', col: at.col, row: at.row, label: 'Dodged', color: null }); // (like «Absorbed»)
         return result;
       }
@@ -120,32 +123,38 @@ window.Game = window.Game || {};
     }
     const resistance = Stats.resist(target, dtype);
     result.resistPercent = Math.round(resistance * 100);
-    if (resistance !== 0 && dmg > 0) dmg = Math.max(0, Math.round(dmg * (1 - resistance)));
+    const resisted = resistance !== 0 && dmg > 0;
+    if (resisted) dmg = Math.max(0, Math.round(dmg * (1 - resistance)));
     result.absorption = absorbed;
     result.damage = dmg;
 
     const pieces = [o.rollText || `${result.rawDamage} ${dtype}`];
     if (result.halved) pieces.push('dodged: half damage');
-    pieces.push(o.ignoreAbsorb ? 'absorption ignored' : `${absorbed} absorbed`, `resist ${result.resistPercent}%`);
-    pieces.push(`${dmg} damage taken`);
-    log(run, `${o.attackText || target.name + ' is hurt'}: ${pieces.join(', ')}.`, 'combat');
+    if (absorbed > 0) pieces.push(`${absorbed} absorbed`);
+    if (resisted) pieces.push(`resist ${result.resistPercent}%`);
+    const entry = open();
+    entry.calc = entry.calc ? entry.calc + ', ' + pieces.join(', ') : pieces.join(', ');
 
     if (dmg <= 0) {
+      const why = result.rawDamage === 0 ? 'No damage' : resisted ? 'No damage: resisted' : absorbed > 0 ? 'No damage: all absorbed' : 'No damage';
+      entry.results.push({ text: why, kind: 'none' });
       Events.fx(run, { type: 'float', col: at.col, row: at.row, label: absorbed > 0 ? 'Absorbed' : 'No damage', color: null });
       return result;
     }
 
     // Mana Shield: half of what is left is paid with Mana, as long as there is some (design-doc §6).
+    let paid = 0;
     if (Stats.hasFlag(target, 'manaShield') && (target.mana || 0) > 0) {
-      const paid = Math.min(Math.floor(dmg / 2), target.mana);
-      if (paid > 0) { target.mana -= paid; dmg -= paid; result.damage = dmg; log(run, `${target.name} pays ${paid} of it with Mana.`, 'combat'); }
+      paid = Math.min(Math.floor(dmg / 2), target.mana);
+      if (paid > 0) { target.mana -= paid; dmg -= paid; result.damage = dmg; }
     }
+    entry.results.push({ text: `${dmg} damage taken${paid > 0 ? `, ${paid} paid with Mana` : ''}`, kind: 'damage' });
     const lost = Math.min(dmg, target.hp);
     if (o.floatDamage) Events.fx(run, { type: 'float', col: at.col, row: at.row, label: '-' + dmg, color: G().Rules.damageColors[dtype] });
     target.hp -= lost;
     if (lost > 0) G().Stealth.reveal(run, target, 'ends'); // hurt: no longer hidden
     if (target === run.character) run.stats.damageTaken += lost;
-    else if (o.source === run.character) run.stats.damageDealt += lost;
+    else if (o.source === run.character) { run.stats.damageDealt += lost; G().Journey.heroDamage(run, lost); } // (and the record of the action, engine/journey.js)
     if (target.hp <= 0) {
       target.hp = 0;
       if (G().Defeat.lastStand(run, target)) return result; // Second Chance: left for dead, not dead
@@ -163,9 +172,18 @@ window.Game = window.Game || {};
     if (!entity.alive || amount <= 0) return 0;
     const gained = Math.max(0, Math.min(amount, Stats.maxHp(entity) - entity.hp));
     entity.hp += gained;
-    // `detail` (an ability's heal): how the amount was made, like a blow's log — "Hero casts Life Breath: rolls 4 +3 = 7, recovers 7 HP."
-    if (detail) log(run, `${detail.text}: ${detail.roll}, recovers ${gained} HP${gained < amount ? ' (full)' : ''}.`, 'good');
-    else log(run, `${entity.name} recovers ${gained} HP${label ? ' from ' + label : ''}.`, 'good');
+    // `detail` (an ability's heal): an event like a blow's — "Hero casts Life Breath" / "rolls 4 +3 = 7" / "7 HP recovered"; otherwise a result of the open
+    // event ("You use a Health Potion"), or a line of its own (regeneration)
+    if (detail) {
+      const done = { text: `${gained} HP recovered${gained < amount ? ' (full)' : ''}`, kind: 'heal' };
+      const open = Events.openEvent(run); // the use of the ability or the item, still empty: the heal is its calc and result
+      if (open && !open.calc && open.results.length === 0) {
+        if (/ on /.test(detail.text)) open.text = detail.text; // (on another: the event names who is healed)
+        open.calc = detail.roll;
+        open.results.push(done);
+      } else Events.event(run, detail.text, { calc: detail.roll, results: [done] });
+    }
+    else Events.result(run, `${entity.name} recovers ${gained} HP${label ? ' from ' + label : ''}`, 'heal');
     if (gained > 0) Events.fx(run, { type: 'float', col: entity.col, row: entity.row, label: '+' + gained, color: '#4ade80' });
     return gained;
   }
@@ -225,6 +243,7 @@ window.Game = window.Game || {};
    */
   function attackWithWeapon(run, attacker, target, weapon, opts) {
     const o = opts || {};
+    if (attacker === run.character) G().Journey.weaponBlow(run, weapon); // a blow for the favourite weapon (design-doc §10 «Journey»)
     if (!o.noWear) wearItem(run, attacker, weapon);
     const roll = rollWeapon(run, attacker, target, weapon, o);
     G().Stealth.reveal(run, attacker, 'ends'); // an attack gives it away (the maximum is already rolled)

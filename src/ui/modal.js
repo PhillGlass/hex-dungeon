@@ -318,11 +318,6 @@ window.Game = window.Game || {};
     open(title, body, [{ label: 'Cancel', onClick: closeAll }, { label: 'Stop concentrating', primary: true, onClick: () => { closeAll(); onStop(entry.key); } }]);
   }
 
-  /** m:ss from a number of seconds. */
-  function clock(seconds) {
-    const whole = Math.floor(seconds);
-    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
-  }
 
   /**
    * The report of a death (design-doc §11), over the game screen: what happened since the last respawn and a
@@ -334,7 +329,7 @@ window.Game = window.Game || {};
     rows.push(['kills', 'Enemies killed', String(report.kills)]);
     rows.push(['damageDealt', 'Damage dealt', String(report.damageDealt)]);
     rows.push(['damageTaken', 'Damage taken', String(report.damageTaken)]);
-    rows.push(['duration', 'Time played', report.turns + (report.turns === 1 ? ' turn' : ' turns') + ' (' + clock(report.seconds) + ')']);
+    rows.push(['duration', 'Time played', window.Game.Journey.formatTime(report.seconds)]); // the time of the world, «2h 23m 12s» (design-doc §11)
     rows.push(['deaths', 'Times died', String(report.deaths)]);
     const body = el('div', { class: 'report-list' }, rows.map(([key, label, value]) => el('div', { class: 'report-row', 'data-key': key }, [
       el('span', { class: 'report-label', text: label }),
@@ -357,7 +352,7 @@ window.Game = window.Game || {};
 
   window.Game.Modal = {
     carryingLine,
-    init, isOpen, close, closeAll, open, el, iconNode, itemRow, itemSummary, emptyNotice, buildActionList, goldNode, essenceNode, summaryNode, clock,
+    init, isOpen, close, closeAll, open, el, iconNode, itemRow, itemSummary, emptyNotice, buildActionList, goldNode, essenceNode, summaryNode,
     openReport, openLoot, itemInfoView, comparisonView, openConcentration,
   };
 })();

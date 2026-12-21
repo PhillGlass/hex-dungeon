@@ -164,7 +164,7 @@ window.Game = window.Game || {};
     const power = effect.atBase ? undefined : ctx.power !== undefined ? ctx.power : G().Stats.attr(caster, ability.attr); // the status's numbers come from its source (engine/status-engine.js): an item's imprinted power; a potion: the base
     touched.forEach((t) => {
       if (!t.alive) return;
-      if (G().SpecialStates.isImmune(t, effect.status)) { G().Events.log(run, `${t.name} is immune to ${data.name}.`, 'combat'); G().Events.say(run, t, 'immune'); return; }
+      if (G().SpecialStates.isImmune(t, effect.status)) { G().Events.result(run, `${t.name} is immune to ${data.name}`, 'none'); G().Events.say(run, t, 'immune'); return; }
       const opts = { turns: effect.turns, power, source: caster.id, conc: effect.turns === -1 ? ctx.concKey : undefined, holder: effect.holder };
       if (effect.chance !== undefined) { StatusEngine.tryApply(run, t, effect.status, Object.assign(opts, { chance: effect.chance })); return; } // a natural weapon's
       if (data.negative && t !== caster && !opposed(run, caster, ability, t, effect.defense || data.defense, ctx, { bonus: effect.contestBonus, what: `inflict ${data.name} on`, status: effect.status })) return;
@@ -204,14 +204,14 @@ window.Game = window.Game || {};
           const before = Stats.attr(caster, effect.attribute);
           Stats.growWith(caster, () => Stats.raiseBase(caster, effect.attribute, effect.amount)); // (HP and Mana gain what their maximums gain, as with a point spent)
           const name = effect.attribute[0].toUpperCase() + effect.attribute.slice(1);
-          Events.log(run, `${name} ${before} \u2192 ${Stats.attr(caster, effect.attribute)}, for good.`, 'good');
+          Events.result(run, `${name} ${before} \u2192 ${Stats.attr(caster, effect.attribute)}, for good`, 'positive');
           Events.fx(run, { type: 'float', col: caster.col, row: caster.row, label: `${name} +${effect.amount}`, color: null });
           break;
         }
         case 'gain_points': { // a tome of skill: points to spend in the tree, as a new level gives
           caster.points = caster.points || { attribute: 0, skill: 0 };
           caster.points.skill = (caster.points.skill || 0) + effect.skill;
-          Events.log(run, `${caster.name} gains ${effect.skill} skill point${effect.skill === 1 ? '' : 's'}.`, 'good');
+          Events.result(run, `${caster.name} gains ${effect.skill} skill point${effect.skill === 1 ? '' : 's'}`, 'positive');
           Events.fx(run, { type: 'float', col: caster.col, row: caster.row, label: `+${effect.skill} skill point`, color: null });
           break;
         }
@@ -221,7 +221,7 @@ window.Game = window.Game || {};
         case 'restore_mana': {
           const before = caster.mana;
           caster.mana = Math.min(Stats.maxMana(caster), caster.mana + scaledAmount(caster, ability, effect, ctx.power));
-          Events.log(run, `${caster.name} recovers ${caster.mana - before} Mana.`, 'good');
+          Events.result(run, `${caster.name} recovers ${caster.mana - before} Mana`, 'heal');
           if (caster.mana > before) Events.fx(run, { type: 'float', col: caster.col, row: caster.row, label: '+' + (caster.mana - before), color: G().Rules.ui.manaFloatColor });
           break;
         }
@@ -280,7 +280,7 @@ window.Game = window.Game || {};
           ally.summoner = caster.id;
           if (ctx.concKey) ally.keptBy = ctx.concKey; // (not `conc`: that is the list of a creature's own concentrations)
           if (caster === run.character) { ally.ally = true; if (!run.allies) run.allies = []; run.allies.push(ally); } else run.enemies.push(ally);
-          G().Events.log(run, `A ${ally.name} appears.`, caster === run.character ? 'good' : 'combat');
+          G().Events.result(run, `A ${ally.name} appears`, 'plain'); // (the same for every caster)
           break;
         }
         case 'chain': { // the damage leaps from the last target hit (a spell's, or a weapon blow's) to the nearest foes within `radius`, each with a part of the roll
@@ -310,7 +310,7 @@ window.Game = window.Game || {};
           targets.filter((t) => t.alive && t.equipment && t.equipment.body1 && typeof t.equipment.body1.durability === 'number' && t.equipment.body1.durability > 0).forEach((t) => {
             const armour = t.equipment.body1;
             armour.durability = Math.max(0, armour.durability - effect.amount);
-            Events.log(run, `The acid eats into ${t.name}'s ${armour.name} (${Math.round(armour.durability)}%).`, 'combat');
+            Events.result(run, `The acid eats into ${t.name}'s ${armour.name} (${Math.round(armour.durability)}%)`, 'plain');
             if (armour.durability <= 0) G().CombatEngine.breakItem(run, t, armour); // (worn to nothing: it breaks and falls, like any item)
           });
           break;

@@ -192,7 +192,7 @@ window.Game.Rules = {
   },
 
   // --- Log ----------------------------------------------------------------
-  logMaxLines: 100, // lines kept in run.log
+  logMaxLines: 300, // entries kept in run.log (a line or an event): the history of the log (design-doc §10)
 
   // --- UI timings (orchestration only, never read by engines) ---------------
   ui: {
@@ -219,8 +219,9 @@ window.Game.Rules = {
     cameraPlayerY: 0.5,
     statusRingSlots: 8, statusRingMax: 12, // dots around an avatar: 45° apart up to 8, closer together up to 12 (no more are drawn; the chips list all)
     cullMarginRows: 3, // rows drawn above and below the viewport (design-doc §2)
-    logVisibleLines: 3,
-    logDomLines: 30, // lines the HUD keeps in the DOM
+    logDomLines: 30, // entries the strip of the log keeps in the DOM (its last ones; open, it draws the whole history)
+    logOpenTopRem: 3.75, // the top of the open log, from the top of the screen: just under the header (design-doc §10)
+    logOpenMs: 180, // how long the log takes to open or close (the CSS transition of #hud-log has the same)
     sheetAnimationMs: 180,
   },
 };

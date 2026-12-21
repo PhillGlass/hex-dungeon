@@ -86,7 +86,7 @@ window.Game = window.Game || {};
   }
 
   function freshStats() {
-    return { kills: 0, damageDealt: 0, damageTaken: 0, seconds: 0, secrets: 0 };
+    return { kills: 0, bosses: 0, damageDealt: 0, damageTaken: 0, seconds: 0 }; // the counters of a life (engine/journey.js)
   }
 
   /**
@@ -103,6 +103,7 @@ window.Game = window.Game || {};
     run.level = town ? LevelGenerator.generateTown(run.rng, depth)
       : LevelGenerator.generateFloor(run.rng, depth, null, visit.floor === depth, visit.merchantFloor === depth, visit.prisonFloor === depth); // its region (level.region) gives its theme (level.theme)
     if (visit.prisonOpened) Object.values(run.level.cells).forEach((c) => { if (c.object && c.object.id === 'prison_door') c.object.used = true; }); // opened in a life before
+    if (visit.doorFound) Object.values(run.level.cells).forEach((c) => { if (c.object && c.object.id === 'secret_door') c.object.hidden = false; }); // found in a life before: the hero knows it is there
     run.mapId = 'main'; // the active map (engine/map-switch.js); a side map (secret area, merchant's room), if visited, waits in run.parkedMaps
     run.parkedMaps = {};
 
@@ -163,6 +164,7 @@ window.Game = window.Game || {};
       secrets: hero.secrets ? JSON.parse(JSON.stringify(hero.secrets)) : {}, // (the hero's: see secretOf; the stocks of its shops, ShopEngine)
       stash: G().ShopEngine.cleanStacks(hero.stash), // the chest of the mini towns (design-doc §5): the hero's, it survives everything but a New Game
       recipes: G().Alchemy.cleanRecipes(hero.recipes), // the recipes it knows (design-doc §5 «Alchimia»): the hero's, from the start the starting ones
+      journey: G().Journey.clean(hero.journey), // the numbers of the game (engine/journey.js): the hero's, a New Game starts them again
     };
     cleanShops(run.secrets);
     run.character = Character.createStartingCharacter(hero.name);
@@ -201,8 +203,7 @@ window.Game = window.Game || {};
       kind: 'death', floor: run.floor,
       cause: run.lastHitBy ? 'Killed by ' + run.lastHitBy : 'Unknown cause',
       kills: run.stats.kills, damageDealt: run.stats.damageDealt, damageTaken: run.stats.damageTaken,
-      seconds, turns: Math.round(seconds / G().Rules.turnSeconds),
-      deaths: run.deaths,
+      seconds, deaths: run.deaths,
     };
   }
 
@@ -275,6 +276,7 @@ window.Game = window.Game || {};
     character.mana = Stats.maxMana(character);
     character.manaFrac = 0;
     run.exploreClock = 0;
+    G().Journey.foldLife(run); // the life that ended is added to the game (design-doc §10 «Journey»)
     run.stats = freshStats();
     run.lastHitBy = null;
     run.report = null;

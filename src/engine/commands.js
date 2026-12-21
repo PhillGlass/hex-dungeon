@@ -128,6 +128,7 @@ window.Game = window.Game || {};
     const ammunition = EntityModel.needsAmmunition(character, weapon) ? Object.assign({}, EntityModel.ammunitionFor(character, weapon)) : null; // (what it carries, even if it was the last)
     spendAmmunition(run, weapon); // a shot uses up an arrow from the Quiver
 
+    G().Journey.beginHeroAction(run, weapon.name); // (its damage, for the record of one action)
     const result = CombatEngine.attackWithWeapon(run, character, enemy, weapon, { ammunition });
     run.lastTargetId = enemy.id; // a Hand button strikes the same enemy again while it can (Queries.attackTargetFor)
     Mode.engage(run, enemy); // attacked, it is in the fight (and raises the alarm)

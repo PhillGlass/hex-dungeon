@@ -66,14 +66,14 @@ window.Game = window.Game || {};
     if (data.negative) {
       const resistance = Stats.resist(entity, resistKey(data));
       if (resistance >= 1) {
-        log(run, `${entity.name} is immune to ${data.name}.`, 'combat');
+        G().Events.result(run, `${entity.name} is immune to ${data.name}`, 'none');
         G().Events.say(run, entity, 'immune');
         return { applied: false, immune: true };
       }
       if (resistance > 0) {
         const roll = Rng.rand(run.rng);
         if (roll < resistance) {
-          log(run, `${entity.name} resists ${data.name} (resist ${Math.round(resistance * 100)}%, rolled ${Math.round(roll * 100)}%).`, 'combat');
+          G().Events.result(run, `${entity.name} resists ${data.name} (resist ${Math.round(resistance * 100)}%, rolled ${Math.round(roll * 100)}%)`, 'none');
           G().Events.say(run, entity, 'resisted');
           return { applied: false, resisted: true };
         }
@@ -92,7 +92,7 @@ window.Game = window.Game || {};
       if (o.source) present.source = o.source;
       if (o.holder) present.holder = o.holder;
       if (o.conc) present.conc = o.conc;
-      log(run, `${startText(entity, data)} for longer${chanceText}.`, data.negative ? 'bad' : 'good');
+      Events.result(run, `${startText(entity, data)} for longer${chanceText}`, data.negative ? 'negative' : 'positive');
     } else {
       const entry = { id: statusId, turns };
       if (values) entry.values = values; // its numbers, from its source
@@ -101,7 +101,7 @@ window.Game = window.Game || {};
       if (o.holder) entry.holder = o.holder; // what holds it, if not the status itself ("Escape from Net")
       if (o.conc) entry.conc = o.conc; // the concentration that keeps it (it ends with it)
       entity.statuses.push(entry);
-      log(run, `${startText(entity, data)}${chanceText}.`, data.negative ? 'bad' : 'good');
+      Events.result(run, `${startText(entity, data)}${chanceText}`, data.negative ? 'negative' : 'positive'); // (what came of the action that put it on)
     }
     Stats.clampPools(entity); // a status can lower a maximum (disease lowers Constitution)
     Events.fx(run, { type: 'float', col: entity.col, row: entity.row, label: data.name, color: data.color });
@@ -155,6 +155,8 @@ window.Game = window.Game || {};
    */
   function startTurn(run, entity) {
     const { StatusesData, Rng, CombatEngine, Rules } = G();
+    G().Events.close(run); // a new turn: what follows does not belong to the last action's log event
+    run.heroAction = null; // ...nor to the hero's last action (its damage over time is not part of it: engine/journey.js)
     let acted = false;
     entity.statuses.slice().forEach((status) => {
       const data = StatusesData[status.id];
@@ -176,6 +178,7 @@ window.Game = window.Game || {};
         CombatEngine.heal(run, entity, data.hot.dice ? Rng.rollDice(run.rng, data.hot.dice) : amount, data.name);
         acted = true;
       }
+      G().Events.close(run); // (each tick is its own entry: nothing else joins it)
     });
     return { acted };
   }

@@ -704,28 +704,55 @@ header {
 .tab-button svg { width: clamp(22px, 7vw, 30px); height: clamp(22px, 7vw, 30px); }
 .tab-button:active { color: var(--color-text); }
 
+/* The log (ui/log-view.js, design-doc §10): top to bottom, the newest at the bottom. The strip is fixed (no scroll bar: the last
+   lines, cut at the top); open, it lengthens over the map and scrolls. */
+#hud-bottom-row { position: relative; }
 #hud-log {
   flex: 1 1 auto;
   min-width: 0;
   height: 8.5vh;
-  overflow-y: auto;
+  overflow: hidden;
   background: rgba(var(--color-panel-rgb), 0.5);
   border: 1px solid var(--color-panel-border);
-  border-radius: 4px;
+  border-radius: 0.25rem;
   padding: 0.4em 0.6em;
   font-size: clamp(0.66rem, 2.1vw, 0.78rem);
-  color: var(--color-text-muted);
+  color: var(--color-text);
   display: flex;
   flex-direction: column;
+  gap: 0.3em;
+  cursor: pointer;
+  transition: height 180ms ease-out; /* Rules.ui.logOpenMs */
 }
-
-.log-line { padding: 1px 0; }
-.log-line:first-child { color: var(--color-text); }
-/* Tone of a log line (run.log entry); 'info' and 'combat' keep the default look */
-.log-line.log-good { color: var(--color-entrance); }
-.log-line.log-bad { color: var(--color-hp); }
-.log-line.log-loot { color: var(--color-accent); }
-.log-line.log-system { color: var(--color-text-muted); }
+#hud-log.open {
+  position: absolute;
+  bottom: 0;
+  z-index: 8; /* over the map and its buttons, under the radial menu and the windows */
+  overflow-y: auto;
+  background: rgba(var(--color-panel-rgb), 0.96);
+}
+.log-spacer { flex: 1 1 auto; min-width: 0; }
+.log-entry { display: flex; flex-direction: column; flex: 0 0 auto; }
+.log-entry:first-child { margin-top: auto; } /* (few lines: they sit at the bottom) */
+.log-line { padding: 0; }
+.log-calc, .log-paren { color: var(--color-text-muted); }
+/* One rule for every creature: the colour says what happened, never to whom */
+:root {
+  --color-log-damage: #f87171;   /* HP lost */
+  --color-log-heal: #4ade80;     /* HP or Mana recovered, a positive status */
+  --color-log-dodge: #7cc4d6;    /* a dodge */
+  --color-log-negative: #f4a261; /* a negative status */
+}
+.log-kind-damage { color: var(--color-log-damage); }
+.log-kind-heal, .log-kind-positive { color: var(--color-log-heal); }
+.log-kind-dodge { color: var(--color-log-dodge); }
+.log-kind-negative { color: var(--color-log-negative); }
+.log-kind-none { color: var(--color-text-muted); }
+/* Tone of a line (run.log entry); 'info' and 'combat' keep the default look */
+.log-entry.log-good { color: var(--color-entrance); }
+.log-entry.log-bad { color: var(--color-log-damage); }
+.log-entry.log-loot { color: var(--color-accent); }
+.log-entry.log-system { color: var(--color-text-muted); }
 
 #radial-menu {
   position: fixed;
@@ -1189,7 +1216,6 @@ header {
   padding: 4px;
 }
 .splash-link-btn:hover { color: var(--color-text); }
-.splash-delete-btn { color: var(--color-hp); margin-top: 2px; }
 
 .splash-credits-text p, .splash-howto-text p {
   font-size: 0.82rem;

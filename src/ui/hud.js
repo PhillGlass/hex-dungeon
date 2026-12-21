@@ -3,8 +3,8 @@
  *
  * Updates the on-screen HUD (HP/Mana bars, remaining turn budget,
  * combat log) and the enemy radial action menu. Reads DOM elements by
- * id, set up once in index.html. The log is drawn from `run.log` (written by
- * the engines, engine/event-log.js): this module only displays it.
+ * id, set up once in index.html. The log is drawn by ui/log-view.js from
+ * `run.log` (written by the engines, engine/event-log.js).
  */
 
 window.Game = window.Game || {};
@@ -46,8 +46,7 @@ window.Game = window.Game || {};
       lootNoticeOpen: document.getElementById('loot-notice-open'),
       lootNoticeLeave: document.getElementById('loot-notice-leave'),
       lootNoticeTimer: null,
-      lastLogId: 0, // id of the newest run.log line already shown
-      logSeed: null, // seed of the run whose log is shown
+      logSignature: null, // what the log shows (ui/log-view.js): it is redrawn only when that changes
       handButtons: document.getElementById('hand-buttons'),
       handSignature: null, // skips rebuilding the Hand buttons when nothing in them changed
       breakFreeButton: document.getElementById('break-free-button'),
@@ -66,7 +65,7 @@ window.Game = window.Game || {};
    */
   function update(hud, run, view) {
     const { character, turnEngine } = run;
-    syncLog(hud, run);
+    window.Game.LogView.sync(hud, run);
 
     // Title: "Floor N · name of the region" (design-doc §10); in a secret area "Secret Passage · Floor N"
     const region = window.Game.Regions.regionOf(run.floor);
@@ -313,33 +312,6 @@ window.Game = window.Game || {};
     });
     if (emptyKey) html.push(`<div class="quick-slot empty" data-empty="true" data-empty-slot="${emptyKey}">${keys.indexOf(emptyKey) + 1}</div>`);
     hud.quickSlots.innerHTML = abilities.html + html.join('');
-  }
-
-  function addLogLine(hud, entry) {
-    const line = document.createElement('div');
-    line.className = 'log-line log-' + entry.tone;
-    line.textContent = entry.text;
-    hud.log.prepend(line); // newest on top
-  }
-
-  /**
-   * Shows the lines of `run.log` not yet displayed, newest on top. If the log
-   * is not a continuation of what is on screen (a different run, or an older
-   * state was restored) it is redrawn from scratch.
-   */
-  function syncLog(hud, run) {
-    const lines = run.log;
-    const newestId = lines.length ? lines[lines.length - 1].id : 0;
-    if (hud.logSeed !== run.seed || newestId < hud.lastLogId) {
-      hud.log.innerHTML = '';
-      hud.lastLogId = 0;
-      hud.logSeed = run.seed;
-    }
-    lines.forEach((entry) => {
-      if (entry.id > hud.lastLogId) addLogLine(hud, entry);
-    });
-    hud.lastLogId = newestId;
-    while (hud.log.children.length > window.Game.Rules.ui.logDomLines) hud.log.removeChild(hud.log.lastChild);
   }
 
   /** Shows a short notice for Rules.ui.toastMs, replacing any notice already showing. */

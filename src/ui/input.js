@@ -135,8 +135,7 @@ window.Game = window.Game || {};
       else if (slot.dataset.emptySlot) callbacks.onEmptyQuickSlot(slot.dataset.emptySlot);
     });
 
-    // Tab bar: Equip, Ability, Char and Menu do something so far (Journey comes with its phase); Equip opens the same
-    // screen as the character's radial-menu "Equip".
+    // Tab bar: Equip, Ability, Char, Journey and Menu; Equip opens the same screen as the character's radial-menu "Equip".
     document.getElementById('tab-equip').addEventListener('click', () => {
       closeMenu();
       callbacks.onOpenEquip();
@@ -148,6 +147,10 @@ window.Game = window.Game || {};
     document.getElementById('tab-char').addEventListener('click', () => {
       closeMenu();
       callbacks.onOpenChar();
+    });
+    document.getElementById('tab-journey').addEventListener('click', () => {
+      closeMenu();
+      callbacks.onOpenJourney();
     });
     document.getElementById('tab-menu').addEventListener('click', () => {
       closeMenu();

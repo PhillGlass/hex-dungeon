@@ -54,14 +54,15 @@ window.Game = window.Game || {};
   }
 
   /**
-   * Fingerprint of everything a saved floor was made from: the catalogs and the rules. The `ui` and `damageColors` rules
-   * are left out (how the game looks, not how it plays).
+   * Fingerprint of everything a saved floor was made from: the catalogs and the rules. The `ui`, `damageColors` and `logMaxLines` rules
+   * are left out (how the game looks and how much of the log it keeps, not how it plays).
    */
   function catalogFingerprint() {
     const g = G();
     const rules = Object.assign({}, g.Rules);
     delete rules.ui;
     delete rules.damageColors;
+    delete rules.logMaxLines;
     return hashText(stableText({
       rules, items: g.ItemsData, affixes: g.ItemAffixesData, enemies: g.EnemiesData, terrain: g.TerrainData, features: g.FeatureData,
       objects: g.ObjectData, themes: g.ThemesData, regions: g.RegionsData, loot: g.LootTable, remains: g.RemainsTable, shops: g.ShopsData, essences: g.EssencesData, recipes: g.RecipesData, skills: g.SkillTreeData, abilities: g.AbilitiesData, statuses: g.StatusesData,
@@ -127,6 +128,7 @@ window.Game = window.Game || {};
     if (run.secrets) hero.secrets = run.secrets; // which floor of each group has the secret door, whether its chest was opened, the stocks of its shops
     hero.stash = run.stash || []; // the chest of the mini towns (design-doc §5)
     hero.recipes = run.recipes || []; // the recipes it knows (design-doc §5 «Alchimia»)
+    hero.journey = run.journey || G().Journey.fresh(); // the numbers of the game (engine/journey.js)
     const companion = G().Companion.toRef(run);
     if (companion) hero.companion = companion; // who the companion is and its HP: it survives a floor that cannot be restored (engine/companion.js)
     const rest = Object.assign({}, run);
@@ -134,6 +136,7 @@ window.Game = window.Game || {};
     delete rest.secrets;
     delete rest.stash;
     delete rest.recipes;
+    delete rest.journey;
     rest.character = Object.assign({}, character);
     ['name', 'level', 'xp', 'equipment', 'base', 'points', 'skills'].forEach((k) => { delete rest.character[k]; });
     return { hero, dungeon: { catalogHash: catalogFingerprint(), run: rest } };
@@ -234,6 +237,7 @@ window.Game = window.Game || {};
       if (isObject(hero.secrets)) run.secrets = hero.secrets;
       run.stash = Array.isArray(hero.stash) ? hero.stash : []; // (a save from before the chest has none)
       run.recipes = G().Alchemy.cleanRecipes(hero.recipes); // (a save from before the alchemy: the starting ones)
+      run.journey = G().Journey.clean(hero.journey); // (a save from before the Journey: from 0)
       if (Array.isArray(run.allies) && !isObject(hero.companion)) run.allies = run.allies.filter((a) => !isObject(a) || !a.companion); // the hero says whether there is one
       if (!isObject(hero.base) || !isObject(hero.points)) return { run: null, reason: 'the hero has no attributes record' };
       Object.assign(run.character, { name: hero.name, level: hero.level, xp: hero.xp, base: hero.base, points: hero.points, equipment: equipmentFromRefs(hero.equipment) });

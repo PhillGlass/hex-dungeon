@@ -334,9 +334,13 @@ window.Game = window.Game || {};
     const extra = item ? Object.assign({}, prep.extra, { imprint: item.imprint }) : prep.extra;
     const paid = item ? 0 : manaCost(caster, ability);
     caster.mana = (caster.mana || 0) - paid;
+    if (caster === character) { // the Journey (design-doc §10): an action of the hero, and a use of its own active ability
+      G().Journey.beginHeroAction(run, item ? item.name : ability.name);
+      if (!item && ability.kind === 'active') G().Journey.abilityUsed(run, ability.id);
+    }
     if (!caster.cooldowns) caster.cooldowns = {}; // (a creature from an older save)
     if (ability.cooldown && !item) caster.cooldowns[ability.id] = 1 + cooldownTurns(caster, ability); // N_eff turns of rest AFTER this one: the turn of use does not count
-    if (touched.length === 0 || ability.target === 'ally' || item) Events.log(run, item ? `${caster.name} uses ${item.name}: ${ability.name}.` : `${caster.name} uses ${ability.name}.`, 'combat');
+    if (touched.length === 0 || ability.target === 'ally' || item) Events.event(run, item ? `${caster.name} uses ${item.name}: ${ability.name}` : `${caster.name} uses ${ability.name}`); // (what comes of it is added: a status, a heal)
     const concKey = ability.concentration && !item ? G().Concentration.start(run, caster, ability, paid) : null; // holds the Mana it cost
     const results = Effects.resolve(run, caster, ability, touched, cell, concKey, extra);
     G().Concentration.endIfEmpty(run, caster, concKey); // (a Curse resisted: no concentration left holding Mana for nothing)
